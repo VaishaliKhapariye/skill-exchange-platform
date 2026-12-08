@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkillSwap — Login & Register</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1a1a2e;
+      --accent: #e94560;
+      --accent-dark: #c73652;
+      --bg: #f8f7f4;
+      --card-bg: #ffffff;
+      --text: #1a1a2e;
+      --text-muted: #6b7280;
+      --border: #e5e7eb;
+      --input-bg: #f9fafb;
+      --green: #10b981;
+      --error: #ef4444;
+    }
+
+    html, body {
+      height: 100%; font-family: 'DM Sans', sans-serif;
+      background: var(--bg); color: var(--text);
+    }
+
+    /* ── LAYOUT ── */
+    .page {
+      display: grid; grid-template-columns: 1fr 1fr;
+      min-height: 100vh;
+    }
+
+    /* ── LEFT PANEL ── */
+    .left-panel {
+      background: var(--primary);
+      display: flex; flex-direction: column;
+      justify-content: space-between;
+      padding: 2.5rem;
+      position: relative; overflow: hidden;
+    }
+    .left-panel::before {
+      content: '';
+      position: absolute; top: -100px; right: -100px;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(233,69,96,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .left-panel::after {
+      content: '';
+      position: absolute; bottom: -80px; left: -80px;
+      width: 300px; height: 300px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(233,69,96,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .panel-logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem; font-weight: 800;
+      color: #fff; letter-spacing: -0.03em;
+      text-decoration: none;
+    }
+    .panel-logo span { color: var(--accent); }
+
+    .panel-content { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 2rem 0; }
+
+    .panel-tagline {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 800; line-height: 1.15;
+      letter-spacing: -0.03em; color: #fff;
+      margin-bottom: 1rem;
+    }
+    .panel-tagline em { font-style: normal; color: var(--accent); }
+
+    .panel-desc {
+      font-size: 0.95rem; color: rgba(255,255,255,0.55);
+      line-height: 1.7; max-width: 360px; margin-bottom: 2.5rem;
+    }
+
+    /* Stats row */
+    .panel-stats {
+      display: flex; gap: 2rem; flex-wrap: wrap;
+      margin-bottom: 2.5rem;
+    }
+    .ps-item { display: flex; flex-direction: column; gap: 2px; }
+    .ps-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem; font-weight: 800; color: #fff;
+    }
+    .ps-label { font-size: 0.75rem; color: rgba(255,255,255,0.45); }
+
+    /* Feature pills */
+    .panel-features { display: flex; flex-direction: column; gap: 0.75rem; }
+    .pf-item {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.75rem 1rem; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.07);
+      background: rgba(255,255,255,0.04);
+      font-size: 0.875rem; color: rgba(255,255,255,0.75);
+    }
+    .pf-icon {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: rgba(233,69,96,0.15);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; flex-shrink: 0;
+    }
+
+    /* Floating match card */
+    .floating-card {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 1.25rem;
+      backdrop-filter: blur(12px);
+    }
+    .fc-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .fc-title { font-size: 0.82rem; font-weight: 600; color: rgba(255,255,255,0.7); }
+    .fc-live {
+      font-size: 0.7rem; font-weight: 600;
+      color: #6ee7b7; background: rgba(110,231,183,0.12);
+      padding: 0.15rem 0.6rem; border-radius: 50px;
+    }
+    .fc-match {
+      display: flex; align-items: center; gap: 0.75rem;
+      padding: 0.6rem 0.75rem; border-radius: 10px;
+      background: rgba(255,255,255,0.05); margin-bottom: 0.5rem;
+    }
+    .fc-avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 700; flex-shrink: 0;
+    }
+    .fc-name { font-size: 0.82rem; font-weight: 500; color: rgba(255,255,255,0.85); }
+    .fc-skill { font-size: 0.72rem; color: rgba(255,255,255,0.4); }
+    .fc-score {
+      margin-left: auto; font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 0.95rem; color: #6ee7b7;
+    }
+
+    /* ── RIGHT PANEL (FORM) ── */
+    .right-panel {
+      display: flex; align-items: center; justify-content: center;
+      padding: 2.5rem; background: var(--bg);
+    }
+    .form-container { width: 100%; max-width: 440px; }
+
+    /* Tabs */
+    .auth-tabs {
+      display: flex; background: var(--card-bg);
+      border: 1px solid var(--border); border-radius: 50px;
+      padding: 4px; margin-bottom: 2rem;
+    }
+    .tab-btn {
+      flex: 1; padding: 0.65rem 1rem; border-radius: 50px;
+      border: none; background: transparent;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem; font-weight: 500;
+      color: var(--text-muted); cursor: pointer; transition: all 0.25s;
+    }
+    .tab-btn.active {
+      background: var(--primary); color: #fff;
+    }
+
+    /* Form panels */
+    .form-panel { display: none; }
+    .form-panel.active { display: block; }
+
+    .form-header { margin-bottom: 1.75rem; }
+    .form-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem; font-weight: 800;
+      letter-spacing: -0.03em; color: var(--text);
+      margin-bottom: 0.35rem;
+    }
+    .form-sub { font-size: 0.875rem; color: var(--text-muted); }
+
+    /* Social login */
+    .social-row { display: flex; gap: 0.75rem; margin-bottom: 1.5rem; }
+    .social-btn {
+      flex: 1; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      padding: 0.65rem; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--card-bg);
+      font-family: 'DM Sans', sans-serif; font-size: 0.85rem; font-weight: 500;
+      color: var(--text); cursor: pointer; transition: all 0.2s;
+    }
+    .social-btn:hover { border-color: var(--primary); background: var(--primary); color: #fff; }
+    .social-icon { width: 18px; height: 18px; }
+
+    .divider {
+      display: flex; align-items: center; gap: 0.75rem;
+      margin-bottom: 1.5rem; color: var(--text-muted); font-size: 0.8rem;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px; background: var(--border);
+    }
+
+    /* Fields */
+    .field { margin-bottom: 1.1rem; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+    label {
+      display: block; font-size: 0.82rem; font-weight: 500;
+      color: var(--text); margin-bottom: 0.4rem;
+    }
+    .input-wrap { position: relative; }
+    .input-wrap .input-icon {
+      position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+      font-size: 1rem; color: var(--text-muted); pointer-events: none;
+    }
+    input[type="text"], input[type="email"], input[type="password"], select {
+      width: 100%; padding: 0.7rem 0.9rem 0.7rem 2.5rem;
+      border: 1.5px solid var(--border); border-radius: 10px;
+      background: var(--card-bg); font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+    input[type="text"]:focus, input[type="email"]:focus,
+    input[type="password"]:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(233,69,96,0.1);
+    }
+    input.no-icon, select.no-icon {
+      padding-left: 0.9rem;
+    }
+    .input-wrap .toggle-pw {
+      position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+      background: none; border: none; cursor: pointer;
+      color: var(--text-muted); font-size: 1rem; padding: 0;
+    }
+    .field-hint { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+    .field-error { font-size: 0.75rem; color: var(--error); margin-top: 4px; display: none; }
+
+    /* Skill tags input */
+    .skill-tags-wrap {
+      display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;
+      padding: 0.5rem 0.75rem; border: 1.5px solid var(--border);
+      border-radius: 10px; background: var(--card-bg); min-height: 44px;
+      cursor: text;
+    }
+    .skill-tags-wrap:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(233,69,96,0.1);
+    }
+    .stag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 0.2rem 0.6rem; border-radius: 50px;
+      background: #fee2e2; color: var(--accent);
+      font-size: 0.75rem; font-weight: 500;
+    }
+    .stag button {
+      background: none; border: none; cursor: pointer;
+      color: var(--accent); font-size: 0.75rem; padding: 0; line-height: 1;
+    }
+    .skill-tags-wrap input {
+      border: none; outline: none; background: transparent;
+      font-family: 'DM Sans', sans-serif; font-size: 0.85rem;
+      color: var(--text); min-width: 100px; padding: 0; box-shadow: none;
+      flex: 1;
+    }
+
+    /* Strength bar */
+    .strength-bar { height: 4px; border-radius: 4px; background: var(--border); margin-top: 6px; overflow: hidden; }
+    .strength-fill { height: 100%; border-radius: 4px; transition: width 0.3s, background 0.3s; width: 0; }
+
+    /* Checkbox */
+    .check-row {
+      display: flex; align-items: flex-start; gap: 0.6rem;
+      font-size: 0.82rem; color: var(--text-muted);
+      margin-bottom: 1.25rem;
+    }
+    .check-row input[type="checkbox"] {
+      width: 16px; height: 16px; flex-shrink: 0; margin-top: 2px;
+      accent-color: var(--accent);
+    }
+    .check-row a { color: var(--accent); text-decoration: none; }
+    .check-row a:hover { text-decoration: underline; }
+
+    /* Submit */
+    .btn-submit {
+      width: 100%; padding: 0.85rem;
+      border-radius: 10px; border: none;
+      background: var(--accent); color: #fff;
+      font-family: 'DM Sans', sans-serif; font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; transition: all 0.25s; position: relative; overflow: hidden;
+    }
+    .btn-submit:hover { background: var(--accent-dark); transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+
+    .form-footer {
+      text-align: center; margin-top: 1.25rem;
+      font-size: 0.85rem; color: var(--text-muted);
+    }
+    .form-footer a { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .form-footer a:hover { text-decoration: underline; }
+
+    /* Forgot */
+    .forgot-link {
+      float: right; font-size: 0.78rem; color: var(--accent);
+      text-decoration: none; margin-top: -0.2rem;
+    }
+    .forgot-link:hover { text-decoration: underline; }
+
+    /* Success toast */
+    .toast {
+      position: fixed; bottom: 2rem; right: 2rem;
+      background: var(--primary); color: #fff;
+      padding: 0.875rem 1.5rem; border-radius: 12px;
+      font-size: 0.875rem; font-weight: 500;
+      display: flex; align-items: center; gap: 0.6rem;
+      transform: translateY(100px); opacity: 0;
+      transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 999; box-shadow: 0 12px 40px rgba(0,0,0,0.2);
+    }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast-icon { font-size: 1.1rem; }
+
+    /* Loading spinner on btn */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.4);
+      border-top-color: #fff; border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: inline-block; vertical-align: middle; margin-right: 6px;
+    }
+
+    /* Avatar picker */
+    .avatar-row { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .av-pick {
+      width: 38px; height: 38px; border-radius: 50%; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1rem; border: 2px solid transparent;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .av-pick:hover { transform: scale(1.1); }
+    .av-pick.selected { border-color: var(--accent); }
+
+    /* Responsive */
+    @media (max-width: 820px) {
+      .page { grid-template-columns: 1fr; }
+      .left-panel { display: none; }
+      .right-panel { padding: 2rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page">
+
+  <!-- ── LEFT PANEL ── -->
+  <div class="left-panel">
+    <a href="index.html" class="panel-logo">Skill<span>Swap</span></a>
+
+    <div class="panel-content">
+      <h2 class="panel-tagline">Learn by <em>Teaching</em>,<br/>Teach by Learning</h2>
+      <p class="panel-desc">Join thousands of learners exchanging skills — no money, just knowledge. Our AI finds your perfect match.</p>
+
+      <div class="panel-stats">
+        <div class="ps-item">
+          <span class="ps-num">12K+</span>
+          <span class="ps-label">Active Users</span>
+        </div>
+        <div class="ps-item">
+          <span class="ps-num">340+</span>
+          <span class="ps-label">Skills</span>
+        </div>
+        <div class="ps-item">
+          <span class="ps-num">96%</span>
+          <span class="ps-label">Match Accuracy</span>
+        </div>
+      </div>
+
+      <div class="panel-features">
+        <div class="pf-item">
+          <div class="pf-icon">🤖</div>
+          AI-powered smart matching with compatibility scores
+        </div>
+        <div class="pf-item">
+          <div class="pf-icon">💬</div>
+          Real-time chat &amp; video call integration
+        </div>
+        <div class="pf-item">
+          <div class="pf-icon">📅</div>
+          Availability-based scheduling system
+        </div>
+      </div>
+    </div>
+
+    <!-- Live match card -->
+    <div class="floating-card">
+      <div class="fc-header">
+        <span class="fc-title">🎯 Your Top Matches</span>
+        <span class="fc-live">● Live</span>
+      </div>
+      <div class="fc-match">
+        <div class="fc-avatar" style="background:#fee2e2;color:#e94560;">PK</div>
+        <div>
+          <div class="fc-name">Priya K.</div>
+          <div class="fc-skill">Offers Python · Wants UI/UX</div>
+        </div>
+        <div class="fc-score">94%</div>
+      </div>
+      <div class="fc-match">
+        <div class="fc-avatar" style="background:#dbeafe;color:#1d4ed8;">RS</div>
+        <div>
+          <div class="fc-name">Rahul S.</div>
+          <div class="fc-skill">Offers Figma · Wants Java</div>
+        </div>
+        <div class="fc-score">88%</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── RIGHT PANEL ── -->
+  <div class="right-panel">
+    <div class="form-container">
+
+      <!-- Tabs -->
+      <div class="auth-tabs">
+        <button class="tab-btn active" id="tab-login" onclick="switchTab('login')">Login</button>
+        <button class="tab-btn" id="tab-register" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- ── LOGIN FORM ── -->
+      <div class="form-panel active" id="panel-login">
+        <div class="form-header">
+          <h1 class="form-title">Welcome back 👋</h1>
+          <p class="form-sub">Login to continue your skill exchange journey.</p>
+        </div>
+
+        <div class="social-row">
+          <button class="social-btn" onclick="showToast('Google login coming soon!')">
+            <svg class="social-icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Google
+          </button>
+          <button class="social-btn" onclick="showToast('GitHub login coming soon!')">
+            <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            GitHub
+          </button>
+        </div>
+
+        <div class="divider">or login with email</div>
+
+        <div class="field">
+          <label for="l-email">Email Address</label>
+          <div class="input-wrap">
+            <span class="input-icon">✉️</span>
+            <input type="email" id="l-email" placeholder="you@example.com"/>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="l-pass">
+            Password
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="l-pass" placeholder="Enter your password"/>
+            <button class="toggle-pw" onclick="togglePw('l-pass', this)" tabindex="-1">👁</button>
+          </div>
+        </div>
+
+        <div class="check-row">
+          <input type="checkbox" id="remember"/>
+          <label for="remember" style="font-weight:400; margin:0; cursor:pointer;">Keep me logged in for 30 days</label>
+        </div>
+
+        <button class="btn-submit" onclick="handleLogin()">Login to SkillSwap →</button>
+
+        <div class="form-footer">
+          Don't have an account? <a href="#" onclick="switchTab('register')">Create one free</a>
+        </div>
+      </div>
+
+      <!-- ── REGISTER FORM ── -->
+      <div class="form-panel" id="panel-register">
+        <div class="form-header">
+          <h1 class="form-title">Join SkillSwap 🚀</h1>
+          <p class="form-sub">Create your account and start exchanging skills today.</p>
+        </div>
+
+        <div class="social-row">
+          <button class="social-btn" onclick="showToast('Google signup coming soon!')">
+            <svg class="social-icon" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+            Google
+          </button>
+          <button class="social-btn" onclick="showToast('GitHub signup coming soon!')">
+            <svg class="social-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+            GitHub
+          </button>
+        </div>
+
+        <div class="divider">or register with email</div>
+
+        <div class="field field-row">
+          <div>
+            <label for="r-fname">First Name</label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" id="r-fname" placeholder="Alex"/>
+            </div>
+          </div>
+          <div>
+            <label for="r-lname">Last Name</label>
+            <div class="input-wrap">
+              <span class="input-icon">👤</span>
+              <input type="text" id="r-lname" placeholder="Johnson"/>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="r-email">Email Address</label>
+          <div class="input-wrap">
+            <span class="input-icon">✉️</span>
+            <input type="email" id="r-email" placeholder="you@example.com"/>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="r-pass">Password</label>
+          <div class="input-wrap">
+            <span class="input-icon">🔒</span>
+            <input type="password" id="r-pass" placeholder="Create a strong password" oninput="checkStrength(this.value)"/>
+            <button class="toggle-pw" onclick="togglePw('r-pass', this)" tabindex="-1">👁</button>
+          </div>
+          <div class="strength-bar"><div class="strength-fill" id="strength-fill"></div></div>
+          <div class="field-hint" id="strength-text">Use 8+ characters with numbers &amp; symbols</div>
+        </div>
+
+        <div class="field">
+          <label>Skills I Can Teach <span style="color:var(--text-muted);font-weight:400;">(press Enter to add)</span></label>
+          <div class="skill-tags-wrap" id="teach-wrap" onclick="document.getElementById('teach-input').focus()">
+            <input id="teach-input" placeholder="e.g. Python, Guitar..." onkeydown="addTag(event,'teach-wrap','teach-tags')"/>
+          </div>
+          <div id="teach-tags" style="display:none"></div>
+        </div>
+
+        <div class="field">
+          <label>Skills I Want to Learn <span style="color:var(--text-muted);font-weight:400;">(press Enter to add)</span></label>
+          <div class="skill-tags-wrap" id="learn-wrap" onclick="document.getElementById('learn-input').focus()">
+            <input id="learn-input" placeholder="e.g. UI/UX, Cooking..." onkeydown="addTag(event,'learn-wrap','learn-tags')"/>
+          </div>
+          <div id="learn-tags" style="display:none"></div>
+        </div>
+
+        <div class="check-row">
+          <input type="checkbox" id="agree"/>
+          <label for="agree" style="font-weight:400; margin:0; cursor:pointer;">
+            I agree to the <a href="#">Terms of Use</a> and <a href="#">Privacy Policy</a>
+          </label>
+        </div>
+
+        <button class="btn-submit" onclick="handleRegister()">Create Free Account →</button>
+
+        <div class="form-footer">
+          Already have an account? <a href="#" onclick="switchTab('login')">Login here</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast">
+  <span class="toast-icon" id="toast-icon">✅</span>
+  <span id="toast-msg">Done!</span>
+</div>
+
+<script>
+  /* Tab switching */
+  function switchTab(tab) {
+    document.getElementById('panel-login').classList.toggle('active', tab === 'login');
+    document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+    document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+    document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+  }
+
+  /* Toggle password visibility */
+  function togglePw(id, btn) {
+    const input = document.getElementById(id);
+    if (input.type === 'password') { input.type = 'text'; btn.textContent = '🙈'; }
+    else { input.type = 'password'; btn.textContent = '👁'; }
+  }
+
+  /* Password strength */
+  function checkStrength(val) {
+    const fill = document.getElementById('strength-fill');
+    const text = document.getElementById('strength-text');
+    let score = 0;
+    if (val.length >= 8) score++;
+    if (/[A-Z]/.test(val)) score++;
+    if (/[0-9]/.test(val)) score++;
+    if (/[^A-Za-z0-9]/.test(val)) score++;
+    const levels = [
+      { w: '0%', color: '#e5e7eb', label: 'Use 8+ characters with numbers & symbols' },
+      { w: '25%', color: '#ef4444', label: 'Weak — add uppercase letters' },
+      { w: '50%', color: '#f59e0b', label: 'Fair — add numbers or symbols' },
+      { w: '75%', color: '#3b82f6', label: 'Good — almost there!' },
+      { w: '100%', color: '#10b981', label: 'Strong password ✓' },
+    ];
+    const l = levels[score];
+    fill.style.width = l.w; fill.style.background = l.color;
+    text.textContent = l.label;
+    text.style.color = score >= 3 ? l.color : 'var(--text-muted)';
+  }
+
+  /* Skill tag input */
+  const tagStores = { 'teach-tags': [], 'learn-tags': [] };
+  function addTag(e, wrapId, storeId) {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    const input = document.getElementById(wrapId).querySelector('input');
+    const val = input.value.trim();
+    if (!val || tagStores[storeId].includes(val)) { input.value = ''; return; }
+    tagStores[storeId].push(val);
+    renderTags(wrapId, storeId);
+    input.value = '';
+  }
+  function removeTag(wrapId, storeId, val) {
+    tagStores[storeId] = tagStores[storeId].filter(t => t !== val);
+    renderTags(wrapId, storeId);
+  }
+  function renderTags(wrapId, storeId) {
+    const wrap = document.getElementById(wrapId);
+    wrap.querySelectorAll('.stag').forEach(el => el.remove());
+    const input = wrap.querySelector('input');
+    tagStores[storeId].forEach(t => {
+      const tag = document.createElement('span');
+      tag.className = 'stag';
+      tag.innerHTML = `${t} <button onclick="removeTag('${wrapId}','${storeId}','${t}')">×</button>`;
+      wrap.insertBefore(tag, input);
+    });
+  }
+
+  /* Login handler */
+  function handleLogin() {
+    const email = document.getElementById('l-email').value.trim();
+    const pass = document.getElementById('l-pass').value;
+    const btn = document.querySelector('#panel-login .btn-submit');
+    if (!email || !pass) { showToast('Please fill in all fields', false); return; }
+    if (!email.includes('@')) { showToast('Please enter a valid email', false); return; }
+    btn.innerHTML = '<span class="spinner"></span> Logging in...';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.innerHTML = 'Login to SkillSwap →';
+      btn.disabled = false;
+      showToast('Login successful! Redirecting to dashboard...', true);
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
+    }, 1800);
+  }
+
+  /* Register handler */
+  function handleRegister() {
+    const fname = document.getElementById('r-fname').value.trim();
+    const email = document.getElementById('r-email').value.trim();
+    const pass = document.getElementById('r-pass').value;
+    const agree = document.getElementById('agree').checked;
+    const btn = document.querySelector('#panel-register .btn-submit');
+    if (!fname || !email || !pass) { showToast('Please fill in all required fields', false); return; }
+    if (!email.includes('@')) { showToast('Please enter a valid email', false); return; }
+    if (pass.length < 6) { showToast('Password must be at least 6 characters', false); return; }
+    if (!agree) { showToast('Please agree to the Terms of Use', false); return; }
+    btn.innerHTML = '<span class="spinner"></span> Creating account...';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.innerHTML = 'Create Free Account →';
+      btn.disabled = false;
+      showToast('Account created! Welcome to SkillSwap 🎉', true);
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 1500);
+    }, 2000);
+  }
+
+  /* Toast */
+  function showToast(msg, success = true) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-msg').textContent = msg;
+    document.getElementById('toast-icon').textContent = success ? '✅' : '⚠️';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>

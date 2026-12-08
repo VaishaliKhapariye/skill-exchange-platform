@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkillSwap — Find Matches</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #1a1a2e; --accent: #e94560; --accent-dark: #c73652;
+      --bg: #f8f7f4; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+      --border: #e5e7eb; --green: #10b981; --blue: #3b82f6;
+      --purple: #8b5cf6; --yellow: #f59e0b; --sidebar-w: 240px;
+    }
+    html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+    .app { display: flex; min-height: 100vh; }
+
+    /* ── SIDEBAR ── */
+    .sidebar { width: var(--sidebar-w); background: var(--primary); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; padding: 1.5rem 0; }
+    .sidebar-logo { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: #fff; padding: 0 1.5rem; margin-bottom: 2rem; text-decoration: none; display: block; letter-spacing: -0.03em; }
+    .sidebar-logo span { color: var(--accent); }
+    .nav-section { padding: 0 0.75rem; margin-bottom: 0.5rem; }
+    .nav-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.3); padding: 0 0.75rem; margin-bottom: 0.5rem; }
+    .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.75rem; border-radius: 10px; color: rgba(255,255,255,0.55); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: all 0.2s; cursor: pointer; margin-bottom: 2px; border: none; background: none; width: 100%; text-align: left; }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.9); }
+    .nav-item.active { background: rgba(233,69,96,0.15); color: #fff; }
+    .nav-icon { font-size: 1.1rem; width: 20px; text-align: center; flex-shrink: 0; }
+    .nav-badge { margin-left: auto; background: var(--accent); color: #fff; font-size: 0.65rem; font-weight: 700; padding: 1px 6px; border-radius: 50px; }
+    .sidebar-bottom { margin-top: auto; padding: 0 0.75rem; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 1rem; }
+    .user-mini { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.75rem; border-radius: 10px; cursor: pointer; }
+    .user-mini:hover { background: rgba(255,255,255,0.07); }
+    .um-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #f97316); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .um-name { font-size: 0.82rem; font-weight: 600; color: #fff; }
+    .um-plan { font-size: 0.7rem; color: rgba(255,255,255,0.4); }
+
+    /* ── MAIN ── */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: rgba(248,247,244,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0.875rem 2rem; gap: 1rem; }
+    .topbar-left h1 { font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+    .topbar-left p { font-size: 0.8rem; color: var(--muted); margin-top: 1px; }
+    .topbar-right { display: flex; align-items: center; gap: 0.75rem; }
+    .btn-sm { padding: 0.5rem 1.1rem; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; display: inline-flex; align-items: center; gap: 0.4rem; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-dark); }
+    .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--primary); }
+    .content { padding: 2rem; flex: 1; }
+
+    /* ── SEARCH BAR ── */
+    .search-section { margin-bottom: 1.5rem; }
+    .search-bar-big {
+      display: flex; align-items: center; gap: 0.75rem;
+      background: var(--card); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 0.75rem 1.25rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      margin-bottom: 1rem;
+    }
+    .search-bar-big:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(233,69,96,0.08); }
+    .search-icon { font-size: 1.2rem; color: var(--muted); flex-shrink: 0; }
+    .search-bar-big input { flex: 1; border: none; outline: none; font-family: 'DM Sans', sans-serif; font-size: 1rem; color: var(--text); background: transparent; }
+    .search-bar-big input::placeholder { color: var(--muted); }
+    .search-btn { padding: 0.5rem 1.25rem; border-radius: 10px; background: var(--accent); color: #fff; border: none; font-size: 0.875rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; white-space: nowrap; }
+    .search-btn:hover { background: var(--accent-dark); }
+
+    /* ── FILTER CHIPS ── */
+    .filter-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .filter-label { font-size: 0.78rem; font-weight: 600; color: var(--muted); margin-right: 0.25rem; }
+    .chip {
+      padding: 0.35rem 0.875rem; border-radius: 50px;
+      border: 1.5px solid var(--border); background: var(--card);
+      font-size: 0.8rem; font-weight: 500; color: var(--muted);
+      cursor: pointer; transition: all 0.2s; font-family: 'DM Sans', sans-serif;
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* ── MAIN GRID ── */
+    .page-grid { display: grid; grid-template-columns: 280px 1fr; gap: 1.5rem; align-items: start; }
+
+    /* ── FILTER SIDEBAR ── */
+    .filter-panel { position: sticky; top: 80px; display: flex; flex-direction: column; gap: 1rem; }
+    .card { background: var(--card); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+    .card-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.9rem; }
+    .card-body { padding: 1.25rem; }
+    .card-action { font-size: 0.75rem; color: var(--accent); cursor: pointer; background: none; border: none; font-weight: 500; font-family: 'DM Sans', sans-serif; }
+
+    .filter-group { margin-bottom: 1.25rem; }
+    .filter-group:last-child { margin-bottom: 0; }
+    .filter-group-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.75rem; display: block; }
+    .filter-check-row { display: flex; align-items: center; justify-content: space-between; padding: 0.35rem 0; cursor: pointer; }
+    .filter-check-row label { font-size: 0.85rem; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; }
+    .filter-check-row input[type="checkbox"] { accent-color: var(--accent); width: 15px; height: 15px; }
+    .filter-count { font-size: 0.72rem; color: var(--muted); background: var(--bg); padding: 1px 6px; border-radius: 50px; }
+
+    .range-row { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 0.4rem; }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+    /* ── RESULTS AREA ── */
+    .results-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 0.75rem; }
+    .results-count { font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 700; }
+    .results-count span { color: var(--accent); }
+    .sort-row { display: flex; align-items: center; gap: 0.5rem; font-size: 0.82rem; color: var(--muted); }
+    .sort-select { border: 1px solid var(--border); border-radius: 8px; padding: 0.35rem 0.6rem; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; color: var(--text); outline: none; background: var(--card); cursor: pointer; }
+
+    /* ── VIEW TOGGLE ── */
+    .view-toggle { display: flex; gap: 2px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 3px; }
+    .vt-btn { width: 30px; height: 28px; border-radius: 6px; border: none; background: none; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; transition: all 0.2s; color: var(--muted); }
+    .vt-btn.active { background: var(--card); color: var(--primary); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+
+    /* ── MATCH CARDS GRID ── */
+    .matches-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.25rem; }
+    .matches-list { display: flex; flex-direction: column; gap: 0.875rem; }
+
+    /* ── MATCH CARD ── */
+    .match-card {
+      background: var(--card); border-radius: 16px; border: 1px solid var(--border);
+      overflow: hidden; transition: all 0.25s; cursor: pointer; position: relative;
+    }
+    .match-card:hover { transform: translateY(-3px); box-shadow: 0 12px 36px rgba(0,0,0,0.08); border-color: rgba(233,69,96,0.2); }
+    .match-card.requested { border-color: var(--green); }
+    .match-card-top { padding: 1.25rem 1.25rem 0; display: flex; align-items: flex-start; gap: 1rem; }
+    .mc-avatar { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 800; flex-shrink: 0; position: relative; }
+    .mc-online { position: absolute; bottom: 1px; right: 1px; width: 12px; height: 12px; border-radius: 50%; background: var(--green); border: 2px solid var(--card); }
+    .mc-info { flex: 1; min-width: 0; }
+    .mc-name { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; letter-spacing: -0.01em; margin-bottom: 2px; }
+    .mc-location { font-size: 0.75rem; color: var(--muted); margin-bottom: 0.5rem; }
+    .mc-stars { color: #f59e0b; font-size: 0.75rem; }
+    .mc-score-badge {
+      position: absolute; top: 1rem; right: 1rem;
+      background: var(--primary); color: #fff;
+      font-family: 'Syne', sans-serif; font-size: 0.85rem; font-weight: 800;
+      padding: 0.3rem 0.7rem; border-radius: 50px;
+      display: flex; align-items: center; gap: 3px;
+    }
+    .score-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--green); }
+
+    .mc-body { padding: 1rem 1.25rem; }
+    .mc-section-label { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 0.4rem; }
+    .mc-tags { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.875rem; }
+    .tag { font-size: 0.72rem; font-weight: 500; padding: 0.2rem 0.55rem; border-radius: 50px; }
+    .tag-teach { background: #fee2e2; color: var(--accent); }
+    .tag-learn { background: #dbeafe; color: #1d4ed8; }
+    .tag-neutral { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+    .compat-bar-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.75rem; }
+    .compat-label { font-size: 0.72rem; color: var(--muted); min-width: 75px; }
+    .compat-track { flex: 1; height: 5px; background: var(--border); border-radius: 5px; overflow: hidden; }
+    .compat-fill { height: 100%; border-radius: 5px; background: var(--green); }
+    .compat-pct { font-size: 0.72rem; font-weight: 700; color: var(--green); min-width: 30px; text-align: right; }
+
+    .mc-bio { font-size: 0.8rem; color: var(--muted); line-height: 1.5; margin-bottom: 0.875rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+    .mc-footer { padding: 0.875rem 1.25rem; border-top: 1px solid var(--border); display: flex; gap: 0.5rem; }
+    .mc-btn { flex: 1; padding: 0.55rem 0; border-radius: 10px; font-size: 0.8rem; font-weight: 600; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+    .mc-btn-primary { background: var(--accent); color: #fff; }
+    .mc-btn-primary:hover { background: var(--accent-dark); }
+    .mc-btn-primary.sent { background: var(--green); }
+    .mc-btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .mc-btn-secondary:hover { border-color: var(--primary); }
+
+    /* ── LIST VIEW CARD ── */
+    .match-list-card {
+      background: var(--card); border-radius: 14px; border: 1px solid var(--border);
+      padding: 1rem 1.25rem; display: flex; align-items: center; gap: 1rem;
+      transition: all 0.2s; cursor: pointer;
+    }
+    .match-list-card:hover { border-color: rgba(233,69,96,0.2); box-shadow: 0 4px 16px rgba(0,0,0,0.05); }
+    .mlc-avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 800; flex-shrink: 0; position: relative; }
+    .mlc-online { position: absolute; bottom: 1px; right: 1px; width: 10px; height: 10px; border-radius: 50%; background: var(--green); border: 2px solid var(--card); }
+    .mlc-info { flex: 1; min-width: 0; }
+    .mlc-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 2px; }
+    .mlc-tags { display: flex; gap: 0.35rem; flex-wrap: wrap; margin-top: 4px; }
+    .mlc-right { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; flex-shrink: 0; }
+    .mlc-score { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 800; color: var(--green); }
+    .mlc-actions { display: flex; gap: 0.4rem; }
+    .mlc-btn { padding: 0.3rem 0.75rem; border-radius: 8px; font-size: 0.75rem; font-weight: 600; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+    .mlc-btn-p { background: var(--accent); color: #fff; }
+    .mlc-btn-p:hover { background: var(--accent-dark); }
+    .mlc-btn-p.sent { background: var(--green); }
+    .mlc-btn-s { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .mlc-btn-s:hover { border-color: var(--primary); }
+
+    /* ── AI BANNER ── */
+    .ai-banner {
+      background: var(--primary); border-radius: 16px; padding: 1.25rem 1.5rem;
+      display: flex; align-items: center; gap: 1rem; margin-bottom: 1.5rem;
+      position: relative; overflow: hidden;
+    }
+    .ai-banner::before { content: ''; position: absolute; right: -40px; top: -40px; width: 150px; height: 150px; border-radius: 50%; background: radial-gradient(circle, rgba(233,69,96,0.15) 0%, transparent 70%); }
+    .ai-icon { width: 48px; height: 48px; border-radius: 12px; background: rgba(233,69,96,0.15); display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0; }
+    .ai-text { flex: 1; }
+    .ai-title { font-family: 'Syne', sans-serif; font-weight: 700; color: #fff; font-size: 0.95rem; margin-bottom: 2px; }
+    .ai-sub { font-size: 0.8rem; color: rgba(255,255,255,0.55); }
+    .ai-score { font-family: 'Syne', sans-serif; font-size: 1.8rem; font-weight: 800; color: var(--green); flex-shrink: 0; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { text-align: center; padding: 4rem 2rem; }
+    .empty-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .empty-title { font-family: 'Syne', sans-serif; font-size: 1.1rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .empty-sub { font-size: 0.875rem; color: var(--muted); }
+
+    /* ── PROFILE MODAL ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--card); border-radius: 20px; max-width: 520px; width: 100%; max-height: 90vh; overflow-y: auto; position: relative; }
+    .modal-cover { height: 100px; background: linear-gradient(135deg, var(--primary), #0f3460); border-radius: 20px 20px 0 0; position: relative; }
+    .modal-close { position: absolute; top: 0.75rem; right: 0.75rem; background: rgba(255,255,255,0.15); border: none; color: #fff; width: 30px; height: 30px; border-radius: 50%; cursor: pointer; font-size: 0.9rem; display: flex; align-items: center; justify-content: center; }
+    .modal-body { padding: 0 1.75rem 1.75rem; }
+    .modal-avatar-row { display: flex; align-items: flex-end; justify-content: space-between; margin-top: -30px; margin-bottom: 1rem; }
+    .modal-avatar { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; border: 3px solid var(--card); color: #fff; }
+    .modal-score { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: var(--green); }
+    .modal-name { font-family: 'Syne', sans-serif; font-size: 1.25rem; font-weight: 800; margin-bottom: 2px; }
+    .modal-handle { font-size: 0.82rem; color: var(--muted); margin-bottom: 0.75rem; }
+    .modal-bio { font-size: 0.875rem; color: var(--muted); line-height: 1.6; margin-bottom: 1.25rem; }
+    .modal-section { margin-bottom: 1.25rem; }
+    .modal-section-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--muted); margin-bottom: 0.6rem; }
+    .modal-actions { display: flex; gap: 0.75rem; margin-top: 1.5rem; }
+    .modal-btn { flex: 1; padding: 0.75rem; border-radius: 12px; font-size: 0.9rem; font-weight: 600; cursor: pointer; border: none; font-family: 'DM Sans', sans-serif; transition: all 0.2s; }
+    .modal-btn-p { background: var(--accent); color: #fff; }
+    .modal-btn-p:hover { background: var(--accent-dark); }
+    .modal-btn-s { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .modal-btn-s:hover { border-color: var(--primary); }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--primary); color: #fff; padding: 0.75rem 1.25rem; border-radius: 12px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; transform: translateY(80px); opacity: 0; transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1); z-index: 999; box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 1000px) { .page-grid { grid-template-columns: 1fr; } .filter-panel { position: static; } }
+    @media (max-width: 768px) { .sidebar { display: none; } .main { margin-left: 0; } .matches-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="index.html" class="sidebar-logo">Skill<span>Swap</span></a>
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a href="match.html" class="nav-item active"><span class="nav-icon">🔍</span> Find Matches <span class="nav-badge">3</span></a>
+      <a href="chat.html" class="nav-item"><span class="nav-icon">💬</span> Messages <span class="nav-badge">2</span></a>
+      <button class="nav-item" onclick="showToast('Sessions coming soon!')"><span class="nav-icon">📅</span> Sessions</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Account</div>
+      <a href="profile.html" class="nav-item"><span class="nav-icon">👤</span> My Profile</a>
+      <button class="nav-item" onclick="showToast('Skills coming soon!')"><span class="nav-icon">🎯</span> My Skills</button>
+      <button class="nav-item" onclick="showToast('Ratings coming soon!')"><span class="nav-icon">⭐</span> Ratings</button>
+      <button class="nav-item" onclick="showToast('Settings coming soon!')"><span class="nav-icon">⚙️</span> Settings</button>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="nav-item" style="color:rgba(255,255,255,0.4);font-size:0.78rem;cursor:default;padding:0.4rem 0.75rem;">Free Plan · <span style="color:var(--accent);cursor:pointer;" onclick="showToast('Upgrade coming soon!')">Upgrade</span></div>
+      <div class="user-mini">
+        <div class="um-avatar">DU</div>
+        <div><div class="um-name">Demo U.</div><div class="um-plan">Free Account</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>Find Skill Matches</h1>
+        <p>AI-powered matching based on your skills and goals</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-sm btn-outline" onclick="showToast('Filters reset!')">Reset Filters</button>
+        <button class="btn-sm btn-accent" onclick="showToast('Running AI match scan...')">Run AI Scan</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- SEARCH BAR -->
+      <div class="search-section">
+        <div class="search-bar-big">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Search by name, skill, or location..." oninput="filterCards()"/>
+          <button class="search-btn" onclick="filterCards()">Search</button>
+        </div>
+        <div class="filter-row">
+          <span class="filter-label">Quick filters:</span>
+          <button class="chip active" onclick="setChip(this,'all')">All Matches</button>
+          <button class="chip" onclick="setChip(this,'top')">Top Matches</button>
+          <button class="chip" onclick="setChip(this,'online')">Online Now</button>
+          <button class="chip" onclick="setChip(this,'new')">New Users</button>
+          <button class="chip" onclick="setChip(this,'teach')">Teaching Python</button>
+          <button class="chip" onclick="setChip(this,'design')">UI/UX</button>
+          <button class="chip" onclick="setChip(this,'ml')">Machine Learning</button>
+        </div>
+      </div>
+
+      <!-- AI BANNER -->
+      <div class="ai-banner">
+        <div class="ai-icon">🤖</div>
+        <div class="ai-text">
+          <div class="ai-title">AI Matching Active</div>
+          <div class="ai-sub">Your top match today is Priya Kaur with 94% compatibility based on skill overlap and availability</div>
+        </div>
+        <div class="ai-score">94%</div>
+      </div>
+
+      <div class="page-grid">
+
+        <!-- FILTER PANEL -->
+        <div class="filter-panel">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">Filters</div>
+              <button class="card-action" onclick="resetFilters()">Clear all</button>
+            </div>
+            <div class="card-body">
+
+              <div class="filter-group">
+                <span class="filter-group-label">Min Match Score</span>
+                <div class="range-row"><span>0%</span><span id="range-val">50%</span><span>100%</span></div>
+                <input type="range" min="0" max="100" value="50" id="score-range" oninput="document.getElementById('range-val').textContent=this.value+'%'; filterCards()"/>
+              </div>
+
+              <div class="filter-group">
+                <span class="filter-group-label">Skills I Need</span>
+                <div class="filter-check-row"><label><input type="checkbox" checked onchange="filterCards()"/> Python</label><span class="filter-count">8</span></div>
+                <div class="filter-check-row"><label><input type="checkbox" checked onchange="filterCards()"/> UI/UX Design</label><span class="filter-count">5</span></div>
+                <div class="filter-check-row"><label><input type="checkbox" onchange="filterCards()"/> Machine Learning</label><span class="filter-count">4</span></div>
+                <div class="filter-check-row"><label><input type="checkbox" onchange="filterCards()"/> Figma</label><span class="filter-count">6</span></div>
+                <div class="filter-check-row"><label><input type="checkbox" onchange="filterCards()"/> Photography</label><span class="filter-count">3</span></div>
+                <div class="filter-check-row"><label><input type="checkbox" onchange="filterCards()"/> Guitar</label><span class="filter-count">2</span></div>
+              </div>
+
+              <div class="filter-group">
+                <span class="filter-group-label">Availability</span>
+                <div class="filter-check-row"><label><input type="checkbox" checked onchange="filterCards()"/> Morning</label></div>
+                <div class="filter-check-row"><label><input type="checkbox" onchange="filterCards()"/> Afternoon</label></div>
+                <div class="filter-check-row"><label><input type="checkbox" checked onchange="filterCards()"/> Evening</label></div>
+                <div class="filter-check-row"><label><input type="checkbox" onchange="filterCards()"/> Night</label></div>
+              </div>
+
+              <div class="filter-group">
+                <span class="filter-group-label">Session Mode</span>
+                <div class="filter-check-row"><label><input type="checkbox" checked onchange="filterCards()"/> Video Call</label></div>
+                <div class="filter-check-row"><label><input type="checkbox" checked onchange="filterCards()"/> Chat Only</label></div>
+              </div>
+
+              <div class="filter-group">
+                <span class="filter-group-label">Min Rating</span>
+                <div class="filter-check-row"><label><input type="radio" name="rating" checked onchange="filterCards()"/> Any</label></div>
+                <div class="filter-check-row"><label><input type="radio" name="rating" onchange="filterCards()"/> 4+ stars</label></div>
+                <div class="filter-check-row"><label><input type="radio" name="rating" onchange="filterCards()"/> 4.5+ stars</label></div>
+              </div>
+
+              <div class="filter-group" style="margin-bottom:0;">
+                <span class="filter-group-label">Status</span>
+                <div class="filter-check-row"><label><input type="checkbox" onchange="filterCards()"/> Online now only</label></div>
+                <div class="filter-check-row"><label><input type="checkbox" onchange="filterCards()"/> Verified users</label></div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- My Skills Summary -->
+          <div class="card">
+            <div class="card-header"><div class="card-title">Your Skill Profile</div><a href="profile.html" class="card-action">Edit</a></div>
+            <div class="card-body">
+              <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin-bottom:0.5rem;">I Can Teach</div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-bottom:0.875rem;">
+                <span class="tag tag-teach">React.js</span>
+                <span class="tag tag-teach">Java</span>
+                <span class="tag tag-teach">MySQL</span>
+                <span class="tag tag-teach">Spring Boot</span>
+              </div>
+              <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:var(--muted);margin-bottom:0.5rem;">I Want to Learn</div>
+              <div style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+                <span class="tag tag-learn">UI/UX</span>
+                <span class="tag tag-learn">Python</span>
+                <span class="tag tag-learn">ML</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- RESULTS -->
+        <div>
+          <div class="results-header">
+            <div class="results-count">Showing <span id="result-count">8</span> matches</div>
+            <div style="display:flex;align-items:center;gap:0.75rem;">
+              <div class="sort-row">
+                Sort by:
+                <select class="sort-select" onchange="filterCards()">
+                  <option>Match Score</option>
+                  <option>Rating</option>
+                  <option>Most Recent</option>
+                  <option>Name (A-Z)</option>
+                </select>
+              </div>
+              <div class="view-toggle">
+                <button class="vt-btn active" id="grid-btn" onclick="setView('grid')">▦</button>
+                <button class="vt-btn" id="list-btn" onclick="setView('list')">☰</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- GRID VIEW -->
+          <div class="matches-grid" id="grid-view">
+
+            <!-- Card 1 -->
+            <div class="match-card" data-score="94" data-name="Priya Kaur" data-skills="python ui/ux" onclick="openProfile(0)">
+              <div class="match-card-top">
+                <div class="mc-avatar" style="background:#fee2e2;color:#e94560;">PK<div class="mc-online"></div></div>
+                <div class="mc-info">
+                  <div class="mc-name">Priya Kaur</div>
+                  <div class="mc-location">📍 Pune, Maharashtra</div>
+                  <div class="mc-stars">★★★★★ <span style="color:var(--muted);font-size:0.72rem;">4.9 (12 reviews)</span></div>
+                </div>
+                <div class="mc-score-badge"><span class="score-dot"></span>94%</div>
+              </div>
+              <div class="mc-body">
+                <div class="mc-section-label">Teaches</div>
+                <div class="mc-tags"><span class="tag tag-teach">Python</span><span class="tag tag-teach">Machine Learning</span><span class="tag tag-teach">Data Science</span></div>
+                <div class="mc-section-label">Wants to Learn</div>
+                <div class="mc-tags"><span class="tag tag-learn">UI/UX Design</span><span class="tag tag-learn">React.js</span></div>
+                <div class="mc-section-label">Compatibility</div>
+                <div class="compat-bar-row"><span class="compat-label">Skill Match</span><div class="compat-track"><div class="compat-fill" style="width:95%"></div></div><span class="compat-pct">95%</span></div>
+                <div class="compat-bar-row"><span class="compat-label">Availability</span><div class="compat-track"><div class="compat-fill" style="width:90%;background:var(--blue)"></div></div><span class="compat-pct" style="color:var(--blue)">90%</span></div>
+                <div class="mc-bio">Passionate data scientist with 3 years experience in Python and ML. Looking to improve my frontend skills!</div>
+              </div>
+              <div class="mc-footer">
+                <button class="mc-btn mc-btn-primary" id="connect-0" onclick="event.stopPropagation();sendRequest(0)">Connect</button>
+                <button class="mc-btn mc-btn-secondary" onclick="event.stopPropagation();openProfile(0)">View Profile</button>
+              </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="match-card" data-score="88" data-name="Rahul Sharma" data-skills="figma ui/ux java" onclick="openProfile(1)">
+              <div class="match-card-top">
+                <div class="mc-avatar" style="background:#dbeafe;color:#1d4ed8;">RS</div>
+                <div class="mc-info">
+                  <div class="mc-name">Rahul Sharma</div>
+                  <div class="mc-location">📍 Mumbai, MH</div>
+                  <div class="mc-stars">★★★★★ <span style="color:var(--muted);font-size:0.72rem;">4.7 (8 reviews)</span></div>
+                </div>
+                <div class="mc-score-badge"><span class="score-dot"></span>88%</div>
+              </div>
+              <div class="mc-body">
+                <div class="mc-section-label">Teaches</div>
+                <div class="mc-tags"><span class="tag tag-teach">Figma</span><span class="tag tag-teach">UI/UX Design</span><span class="tag tag-teach">Prototyping</span></div>
+                <div class="mc-section-label">Wants to Learn</div>
+                <div class="mc-tags"><span class="tag tag-learn">Java</span><span class="tag tag-learn">Spring Boot</span></div>
+                <div class="mc-section-label">Compatibility</div>
+                <div class="compat-bar-row"><span class="compat-label">Skill Match</span><div class="compat-track"><div class="compat-fill" style="width:88%"></div></div><span class="compat-pct">88%</span></div>
+                <div class="compat-bar-row"><span class="compat-label">Availability</span><div class="compat-track"><div class="compat-fill" style="width:85%;background:var(--blue)"></div></div><span class="compat-pct" style="color:var(--blue)">85%</span></div>
+                <div class="mc-bio">Senior UI/UX designer at a startup. Teaching Figma and looking to learn backend Java development.</div>
+              </div>
+              <div class="mc-footer">
+                <button class="mc-btn mc-btn-primary" id="connect-1" onclick="event.stopPropagation();sendRequest(1)">Connect</button>
+                <button class="mc-btn mc-btn-secondary" onclick="event.stopPropagation();openProfile(1)">View Profile</button>
+              </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="match-card" data-score="83" data-name="Anjali Mehta" data-skills="photography python" onclick="openProfile(2)">
+              <div class="match-card-top">
+                <div class="mc-avatar" style="background:#ede9fe;color:#7c3aed;">AM<div class="mc-online"></div></div>
+                <div class="mc-info">
+                  <div class="mc-name">Anjali Mehta</div>
+                  <div class="mc-location">📍 Bhopal, MP</div>
+                  <div class="mc-stars">★★★★☆ <span style="color:var(--muted);font-size:0.72rem;">4.5 (6 reviews)</span></div>
+                </div>
+                <div class="mc-score-badge"><span class="score-dot"></span>83%</div>
+              </div>
+              <div class="mc-body">
+                <div class="mc-section-label">Teaches</div>
+                <div class="mc-tags"><span class="tag tag-teach">Photography</span><span class="tag tag-teach">Video Editing</span><span class="tag tag-teach">Lightroom</span></div>
+                <div class="mc-section-label">Wants to Learn</div>
+                <div class="mc-tags"><span class="tag tag-learn">Python</span><span class="tag tag-learn">Data Analysis</span></div>
+                <div class="mc-section-label">Compatibility</div>
+                <div class="compat-bar-row"><span class="compat-label">Skill Match</span><div class="compat-track"><div class="compat-fill" style="width:82%"></div></div><span class="compat-pct">82%</span></div>
+                <div class="compat-bar-row"><span class="compat-label">Availability</span><div class="compat-track"><div class="compat-fill" style="width:88%;background:var(--blue)"></div></div><span class="compat-pct" style="color:var(--blue)">88%</span></div>
+                <div class="mc-bio">Professional photographer and content creator. Eager to learn programming to automate my workflows.</div>
+              </div>
+              <div class="mc-footer">
+                <button class="mc-btn mc-btn-primary" id="connect-2" onclick="event.stopPropagation();sendRequest(2)">Connect</button>
+                <button class="mc-btn mc-btn-secondary" onclick="event.stopPropagation();openProfile(2)">View Profile</button>
+              </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="match-card" data-score="79" data-name="Vikram Tiwari" data-skills="guitar music react" onclick="openProfile(3)">
+              <div class="match-card-top">
+                <div class="mc-avatar" style="background:#dcfce7;color:#166534;">VT</div>
+                <div class="mc-info">
+                  <div class="mc-name">Vikram Tiwari</div>
+                  <div class="mc-location">📍 Jaipur, Rajasthan</div>
+                  <div class="mc-stars">★★★★★ <span style="color:var(--muted);font-size:0.72rem;">4.8 (10 reviews)</span></div>
+                </div>
+                <div class="mc-score-badge"><span class="score-dot"></span>79%</div>
+              </div>
+              <div class="mc-body">
+                <div class="mc-section-label">Teaches</div>
+                <div class="mc-tags"><span class="tag tag-teach">Guitar</span><span class="tag tag-teach">Music Theory</span><span class="tag tag-teach">Songwriting</span></div>
+                <div class="mc-section-label">Wants to Learn</div>
+                <div class="mc-tags"><span class="tag tag-learn">React.js</span><span class="tag tag-learn">JavaScript</span></div>
+                <div class="mc-section-label">Compatibility</div>
+                <div class="compat-bar-row"><span class="compat-label">Skill Match</span><div class="compat-track"><div class="compat-fill" style="width:78%"></div></div><span class="compat-pct">78%</span></div>
+                <div class="compat-bar-row"><span class="compat-label">Availability</span><div class="compat-track"><div class="compat-fill" style="width:82%;background:var(--blue)"></div></div><span class="compat-pct" style="color:var(--blue)">82%</span></div>
+                <div class="mc-bio">Music teacher and guitarist for 8 years. Wants to build a music app and needs to learn web development.</div>
+              </div>
+              <div class="mc-footer">
+                <button class="mc-btn mc-btn-primary" id="connect-3" onclick="event.stopPropagation();sendRequest(3)">Connect</button>
+                <button class="mc-btn mc-btn-secondary" onclick="event.stopPropagation();openProfile(3)">View Profile</button>
+              </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="match-card" data-score="75" data-name="Neha Kapse" data-skills="ui/ux figma mysql" onclick="openProfile(4)">
+              <div class="match-card-top">
+                <div class="mc-avatar" style="background:#fef9c3;color:#92400e;">NK<div class="mc-online"></div></div>
+                <div class="mc-info">
+                  <div class="mc-name">Neha Kapse</div>
+                  <div class="mc-location">📍 Nagpur, Maharashtra</div>
+                  <div class="mc-stars">★★★★☆ <span style="color:var(--muted);font-size:0.72rem;">4.3 (4 reviews)</span></div>
+                </div>
+                <div class="mc-score-badge"><span class="score-dot"></span>75%</div>
+              </div>
+              <div class="mc-body">
+                <div class="mc-section-label">Teaches</div>
+                <div class="mc-tags"><span class="tag tag-teach">UI/UX Design</span><span class="tag tag-teach">Figma</span><span class="tag tag-teach">Wireframing</span></div>
+                <div class="mc-section-label">Wants to Learn</div>
+                <div class="mc-tags"><span class="tag tag-learn">MySQL</span><span class="tag tag-learn">Database Design</span></div>
+                <div class="mc-section-label">Compatibility</div>
+                <div class="compat-bar-row"><span class="compat-label">Skill Match</span><div class="compat-track"><div class="compat-fill" style="width:75%"></div></div><span class="compat-pct">75%</span></div>
+                <div class="compat-bar-row"><span class="compat-label">Availability</span><div class="compat-track"><div class="compat-fill" style="width:70%;background:var(--blue)"></div></div><span class="compat-pct" style="color:var(--blue)">70%</span></div>
+                <div class="mc-bio">Freelance UI/UX designer wanting to strengthen database skills for full-stack freelance projects.</div>
+              </div>
+              <div class="mc-footer">
+                <button class="mc-btn mc-btn-primary" id="connect-4" onclick="event.stopPropagation();sendRequest(4)">Connect</button>
+                <button class="mc-btn mc-btn-secondary" onclick="event.stopPropagation();openProfile(4)">View Profile</button>
+              </div>
+            </div>
+
+            <!-- Card 6 -->
+            <div class="match-card" data-score="71" data-name="Arjun Patel" data-skills="python flask api" onclick="openProfile(5)">
+              <div class="match-card-top">
+                <div class="mc-avatar" style="background:#fff7ed;color:#c2410c;">AP</div>
+                <div class="mc-info">
+                  <div class="mc-name">Arjun Patel</div>
+                  <div class="mc-location">📍 Ahmedabad, Gujarat</div>
+                  <div class="mc-stars">★★★★★ <span style="color:var(--muted);font-size:0.72rem;">5.0 (3 reviews)</span></div>
+                </div>
+                <div class="mc-score-badge"><span class="score-dot"></span>71%</div>
+              </div>
+              <div class="mc-body">
+                <div class="mc-section-label">Teaches</div>
+                <div class="mc-tags"><span class="tag tag-teach">Python</span><span class="tag tag-teach">Flask</span><span class="tag tag-teach">REST APIs</span></div>
+                <div class="mc-section-label">Wants to Learn</div>
+                <div class="mc-tags"><span class="tag tag-learn">React.js</span><span class="tag tag-learn">Frontend Dev</span></div>
+                <div class="mc-section-label">Compatibility</div>
+                <div class="compat-bar-row"><span class="compat-label">Skill Match</span><div class="compat-track"><div class="compat-fill" style="width:72%"></div></div><span class="compat-pct">72%</span></div>
+                <div class="compat-bar-row"><span class="compat-label">Availability</span><div class="compat-track"><div class="compat-fill" style="width:68%;background:var(--blue)"></div></div><span class="compat-pct" style="color:var(--blue)">68%</span></div>
+                <div class="mc-bio">Backend Python developer building REST APIs. Wants to learn React to build complete full-stack apps.</div>
+              </div>
+              <div class="mc-footer">
+                <button class="mc-btn mc-btn-primary" id="connect-5" onclick="event.stopPropagation();sendRequest(5)">Connect</button>
+                <button class="mc-btn mc-btn-secondary" onclick="event.stopPropagation();openProfile(5)">View Profile</button>
+              </div>
+            </div>
+
+            <!-- Card 7 -->
+            <div class="match-card" data-score="68" data-name="Simran Joshi" data-skills="yoga fitness python" onclick="openProfile(6)">
+              <div class="match-card-top">
+                <div class="mc-avatar" style="background:#f0fdf4;color:#166534;">SJ<div class="mc-online"></div></div>
+                <div class="mc-info">
+                  <div class="mc-name">Simran Joshi</div>
+                  <div class="mc-location">📍 Mumbai, Maharashtra</div>
+                  <div class="mc-stars">★★★★☆ <span style="color:var(--muted);font-size:0.72rem;">4.6 (7 reviews)</span></div>
+                </div>
+                <div class="mc-score-badge"><span class="score-dot"></span>68%</div>
+              </div>
+              <div class="mc-body">
+                <div class="mc-section-label">Teaches</div>
+                <div class="mc-tags"><span class="tag tag-teach">Yoga</span><span class="tag tag-teach">Meditation</span><span class="tag tag-teach">Fitness</span></div>
+                <div class="mc-section-label">Wants to Learn</div>
+                <div class="mc-tags"><span class="tag tag-learn">Python</span><span class="tag tag-learn">App Development</span></div>
+                <div class="mc-section-label">Compatibility</div>
+                <div class="compat-bar-row"><span class="compat-label">Skill Match</span><div class="compat-track"><div class="compat-fill" style="width:68%"></div></div><span class="compat-pct">68%</span></div>
+                <div class="compat-bar-row"><span class="compat-label">Availability</span><div class="compat-track"><div class="compat-fill" style="width:75%;background:var(--blue)"></div></div><span class="compat-pct" style="color:var(--blue)">75%</span></div>
+                <div class="mc-bio">Certified yoga instructor wanting to build a digital wellness platform — needs coding skills!</div>
+              </div>
+              <div class="mc-footer">
+                <button class="mc-btn mc-btn-primary" id="connect-6" onclick="event.stopPropagation();sendRequest(6)">Connect</button>
+                <button class="mc-btn mc-btn-secondary" onclick="event.stopPropagation();openProfile(6)">View Profile</button>
+              </div>
+            </div>
+
+            <!-- Card 8 -->
+            <div class="match-card" data-score="62" data-name="Dev Malhotra" data-skills="excel data analysis" onclick="openProfile(7)">
+              <div class="match-card-top">
+                <div class="mc-avatar" style="background:#e0f2fe;color:#0369a1;">DM</div>
+                <div class="mc-info">
+                  <div class="mc-name">Dev Malhotra</div>
+                  <div class="mc-location">📍 Delhi, NCR</div>
+                  <div class="mc-stars">★★★★☆ <span style="color:var(--muted);font-size:0.72rem;">4.4 (5 reviews)</span></div>
+                </div>
+                <div class="mc-score-badge"><span class="score-dot"></span>62%</div>
+              </div>
+              <div class="mc-body">
+                <div class="mc-section-label">Teaches</div>
+                <div class="mc-tags"><span class="tag tag-teach">Excel</span><span class="tag tag-teach">Data Analysis</span><span class="tag tag-teach">Power BI</span></div>
+                <div class="mc-section-label">Wants to Learn</div>
+                <div class="mc-tags"><span class="tag tag-learn">Python</span><span class="tag tag-learn">Machine Learning</span></div>
+                <div class="mc-section-label">Compatibility</div>
+                <div class="compat-bar-row"><span class="compat-label">Skill Match</span><div class="compat-track"><div class="compat-fill" style="width:62%"></div></div><span class="compat-pct">62%</span></div>
+                <div class="compat-bar-row"><span class="compat-label">Availability</span><div class="compat-track"><div class="compat-fill" style="width:60%;background:var(--blue)"></div></div><span class="compat-pct" style="color:var(--blue)">60%</span></div>
+                <div class="mc-bio">Business analyst proficient in Excel and BI tools. Looking to transition into ML and data science.</div>
+              </div>
+              <div class="mc-footer">
+                <button class="mc-btn mc-btn-primary" id="connect-7" onclick="event.stopPropagation();sendRequest(7)">Connect</button>
+                <button class="mc-btn mc-btn-secondary" onclick="event.stopPropagation();openProfile(7)">View Profile</button>
+              </div>
+            </div>
+
+          </div><!-- end grid -->
+
+          <!-- LIST VIEW (hidden by default) -->
+          <div class="matches-list" id="list-view" style="display:none;">
+            <!-- populated by JS -->
+          </div>
+
+        </div><!-- end results -->
+      </div><!-- end page-grid -->
+    </div><!-- end content -->
+  </div><!-- end main -->
+</div><!-- end app -->
+
+<!-- PROFILE MODAL -->
+<div class="modal-overlay" id="profileModal" onclick="closeOutside(event)">
+  <div class="modal" id="modal-inner">
+    <div class="modal-cover">
+      <button class="modal-close" onclick="closeModal()">x</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-avatar-row">
+        <div class="modal-avatar" id="m-avatar" style="background:#fee2e2;color:#e94560;">PK</div>
+        <div style="text-align:right;"><div style="font-size:0.75rem;color:var(--muted);">Match Score</div><div class="modal-score" id="m-score">94%</div></div>
+      </div>
+      <div class="modal-name" id="m-name">Priya Kaur</div>
+      <div class="modal-handle" id="m-handle">📍 Pune, Maharashtra · ★★★★★ 4.9</div>
+      <div class="modal-bio" id="m-bio">Passionate data scientist with 3 years experience in Python and ML. Looking to improve my frontend skills.</div>
+      <div class="modal-section">
+        <div class="modal-section-title">Teaches</div>
+        <div id="m-teaches" style="display:flex;flex-wrap:wrap;gap:0.4rem;"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Wants to Learn</div>
+        <div id="m-learns" style="display:flex;flex-wrap:wrap;gap:0.4rem;"></div>
+      </div>
+      <div class="modal-section">
+        <div class="modal-section-title">Compatibility Breakdown</div>
+        <div style="display:flex;flex-direction:column;gap:0.5rem;" id="m-compat"></div>
+      </div>
+      <div class="modal-section" style="margin-bottom:0;">
+        <div class="modal-section-title">Availability</div>
+        <div id="m-avail" style="display:flex;flex-wrap:wrap;gap:0.4rem;"></div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn modal-btn-s" onclick="closeModal()">Close</button>
+        <button class="modal-btn modal-btn-p" id="modal-connect-btn" onclick="modalConnect()">Send Connect Request</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="t-icon">ok</span>&nbsp;<span id="t-msg"></span></div>
+
+<script>
+  const profiles = [
+    { name:'Priya Kaur', init:'PK', bg:'#fee2e2', color:'#e94560', loc:'Pune, Maharashtra', rating:'★★★★★ 4.9', score:94, bio:'Passionate data scientist with 3 years experience in Python and ML. Looking to improve my frontend skills.', teaches:['Python','Machine Learning','Data Science'], learns:['UI/UX Design','React.js'], avail:['Mornings','Evenings','Weekends'] },
+    { name:'Rahul Sharma', init:'RS', bg:'#dbeafe', color:'#1d4ed8', loc:'Mumbai, MH', rating:'★★★★★ 4.7', score:88, bio:'Senior UI/UX designer at a startup. Teaching Figma and looking to learn backend Java development.', teaches:['Figma','UI/UX Design','Prototyping'], learns:['Java','Spring Boot'], avail:['Evenings','Weekends'] },
+    { name:'Anjali Mehta', init:'AM', bg:'#ede9fe', color:'#7c3aed', loc:'Bhopal, MP', rating:'★★★★☆ 4.5', score:83, bio:'Professional photographer and content creator. Eager to learn programming to automate my workflows.', teaches:['Photography','Video Editing','Lightroom'], learns:['Python','Data Analysis'], avail:['Afternoons','Evenings'] },
+    { name:'Vikram Tiwari', init:'VT', bg:'#dcfce7', color:'#166534', loc:'Jaipur, Rajasthan', rating:'★★★★★ 4.8', score:79, bio:'Music teacher and guitarist for 8 years. Wants to build a music app and needs to learn web development.', teaches:['Guitar','Music Theory','Songwriting'], learns:['React.js','JavaScript'], avail:['Mornings','Nights'] },
+    { name:'Neha Kapse', init:'NK', bg:'#fef9c3', color:'#92400e', loc:'Nagpur, Maharashtra', rating:'★★★★☆ 4.3', score:75, bio:'Freelance UI/UX designer wanting to strengthen database skills for full-stack freelance projects.', teaches:['UI/UX Design','Figma','Wireframing'], learns:['MySQL','Database Design'], avail:['Evenings','Weekends'] },
+    { name:'Arjun Patel', init:'AP', bg:'#fff7ed', color:'#c2410c', loc:'Ahmedabad, Gujarat', rating:'★★★★★ 5.0', score:71, bio:'Backend Python developer building REST APIs. Wants to learn React to build complete full-stack apps.', teaches:['Python','Flask','REST APIs'], learns:['React.js','Frontend Dev'], avail:['Mornings','Evenings'] },
+    { name:'Simran Joshi', init:'SJ', bg:'#f0fdf4', color:'#166534', loc:'Mumbai, Maharashtra', rating:'★★★★☆ 4.6', score:68, bio:'Certified yoga instructor wanting to build a digital wellness platform.', teaches:['Yoga','Meditation','Fitness'], learns:['Python','App Development'], avail:['Mornings','Afternoons'] },
+    { name:'Dev Malhotra', init:'DM', bg:'#e0f2fe', color:'#0369a1', loc:'Delhi, NCR', rating:'★★★★☆ 4.4', score:62, bio:'Business analyst proficient in Excel and BI tools. Looking to transition into ML and data science.', teaches:['Excel','Data Analysis','Power BI'], learns:['Python','Machine Learning'], avail:['Evenings','Weekends'] },
+  ];
+
+  let currentModal = 0;
+  let currentView = 'grid';
+
+  // View toggle
+  function setView(v) {
+    currentView = v;
+    document.getElementById('grid-view').style.display = v === 'grid' ? 'grid' : 'none';
+    document.getElementById('list-view').style.display = v === 'list' ? 'flex' : 'none';
+    document.getElementById('grid-btn').classList.toggle('active', v === 'grid');
+    document.getElementById('list-btn').classList.toggle('active', v === 'list');
+    if (v === 'list') buildListView();
+  }
+
+  function buildListView() {
+    const lv = document.getElementById('list-view');
+    lv.innerHTML = '';
+    const cards = document.querySelectorAll('.match-card');
+    let visible = 0;
+    cards.forEach((c, i) => {
+      if (c.style.display === 'none') return;
+      visible++;
+      const p = profiles[i];
+      if (!p) return;
+      const el = document.createElement('div');
+      el.className = 'match-list-card';
+      el.innerHTML = `
+        <div class="mlc-avatar" style="background:${p.bg};color:${p.color};">${p.init}<div class="mlc-online" style="display:${i%2===0?'block':'none'}"></div></div>
+        <div class="mlc-info">
+          <div class="mlc-name">${p.name}</div>
+          <div style="font-size:0.78rem;color:var(--muted);">📍 ${p.loc} · ${p.rating.split(' ')[0]} ${p.rating.split(' ')[1]}</div>
+          <div class="mlc-tags">
+            ${p.teaches.map(t=>`<span class="tag tag-teach">${t}</span>`).join('')}
+            ${p.learns.map(t=>`<span class="tag tag-learn">${t}</span>`).join('')}
+          </div>
+        </div>
+        <div class="mlc-right">
+          <div class="mlc-score">${p.score}%</div>
+          <div class="mlc-actions">
+            <button class="mlc-btn mlc-btn-p" id="lconnect-${i}" onclick="event.stopPropagation();sendRequest(${i})">Connect</button>
+            <button class="mlc-btn mlc-btn-s" onclick="openProfile(${i})">View</button>
+          </div>
+        </div>`;
+      lv.appendChild(el);
+    });
+  }
+
+  // Filter / search
+  function filterCards() {
+    const query = document.getElementById('search-input').value.toLowerCase();
+    const minScore = parseInt(document.getElementById('score-range').value);
+    const cards = document.querySelectorAll('.match-card');
+    let visible = 0;
+    cards.forEach(c => {
+      const name = c.dataset.name.toLowerCase();
+      const skills = c.dataset.skills.toLowerCase();
+      const score = parseInt(c.dataset.score);
+      const show = (name.includes(query) || skills.includes(query) || query === '') && score >= minScore;
+      c.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+    document.getElementById('result-count').textContent = visible;
+    if (currentView === 'list') buildListView();
+  }
+
+  function setChip(el, type) {
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    const input = document.getElementById('search-input');
+    const map = { all:'', top:'', online:'', new:'', teach:'python', design:'ui/ux', ml:'machine learning' };
+    input.value = map[type] || '';
+    if (type === 'top') document.getElementById('score-range').value = 80;
+    else document.getElementById('score-range').value = 50;
+    document.getElementById('range-val').textContent = document.getElementById('score-range').value + '%';
+    filterCards();
+  }
+
+  function resetFilters() {
+    document.getElementById('search-input').value = '';
+    document.getElementById('score-range').value = 50;
+    document.getElementById('range-val').textContent = '50%';
+    document.querySelectorAll('.chip').forEach((c,i) => c.classList.toggle('active', i===0));
+    filterCards();
+    showToast('Filters reset!');
+  }
+
+  // Send connect request
+  const requested = {};
+  function sendRequest(idx) {
+    if (requested[idx]) return;
+    requested[idx] = true;
+    const btn = document.getElementById('connect-' + idx);
+    if (btn) { btn.textContent = 'Requested'; btn.classList.add('sent'); btn.disabled = true; }
+    const lbtn = document.getElementById('lconnect-' + idx);
+    if (lbtn) { lbtn.textContent = 'Requested'; lbtn.classList.add('sent'); lbtn.disabled = true; }
+    showToast('Connect request sent to ' + profiles[idx].name + '!');
+  }
+
+  // Modal
+  function openProfile(idx) {
+    currentModal = idx;
+    const p = profiles[idx];
+    document.getElementById('m-avatar').textContent = p.init;
+    document.getElementById('m-avatar').style.background = p.bg;
+    document.getElementById('m-avatar').style.color = p.color;
+    document.getElementById('m-name').textContent = p.name;
+    document.getElementById('m-handle').textContent = '📍 ' + p.loc + ' · ' + p.rating;
+    document.getElementById('m-bio').textContent = p.bio;
+    document.getElementById('m-score').textContent = p.score + '%';
+    document.getElementById('m-teaches').innerHTML = p.teaches.map(t => `<span class="tag tag-teach">${t}</span>`).join('');
+    document.getElementById('m-learns').innerHTML = p.learns.map(t => `<span class="tag tag-learn">${t}</span>`).join('');
+    document.getElementById('m-avail').innerHTML = p.avail.map(a => `<span class="tag tag-neutral">${a}</span>`).join('');
+    document.getElementById('m-compat').innerHTML = `
+      <div style="display:flex;align-items:center;gap:0.6rem;"><span style="font-size:0.78rem;color:var(--muted);min-width:90px;">Skill Match</span><div style="flex:1;height:5px;background:var(--border);border-radius:5px;overflow:hidden;"><div style="width:${p.score}%;height:100%;background:var(--green);border-radius:5px;"></div></div><span style="font-size:0.78rem;font-weight:700;color:var(--green);">${p.score}%</span></div>
+      <div style="display:flex;align-items:center;gap:0.6rem;"><span style="font-size:0.78rem;color:var(--muted);min-width:90px;">Availability</span><div style="flex:1;height:5px;background:var(--border);border-radius:5px;overflow:hidden;"><div style="width:${Math.min(p.score+5,100)}%;height:100%;background:var(--blue);border-radius:5px;"></div></div><span style="font-size:0.78rem;font-weight:700;color:var(--blue);">${Math.min(p.score+5,100)}%</span></div>`;
+    const mbtn = document.getElementById('modal-connect-btn');
+    if (requested[idx]) { mbtn.textContent = 'Request Sent'; mbtn.style.background = 'var(--green)'; }
+    else { mbtn.textContent = 'Send Connect Request'; mbtn.style.background = ''; }
+    document.getElementById('profileModal').classList.add('open');
+  }
+  function closeModal() { document.getElementById('profileModal').classList.remove('open'); }
+  function closeOutside(e) { if (e.target.id === 'profileModal') closeModal(); }
+  function modalConnect() { sendRequest(currentModal); const btn = document.getElementById('modal-connect-btn'); btn.textContent = 'Request Sent'; btn.style.background = 'var(--green)'; }
+
+  // Toast
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('t-msg').textContent = msg;
+    document.getElementById('t-icon').textContent = 'ok';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>

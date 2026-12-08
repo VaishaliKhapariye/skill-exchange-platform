@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkillSwap — My Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #1a1a2e; --accent: #e94560; --accent-dark: #c73652;
+      --bg: #f8f7f4; --card: #ffffff; --text: #1a1a2e; --muted: #6b7280;
+      --border: #e5e7eb; --green: #10b981; --blue: #3b82f6;
+      --purple: #8b5cf6; --yellow: #f59e0b; --sidebar-w: 240px;
+    }
+    html, body { height: 100%; font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); }
+    .app { display: flex; min-height: 100vh; }
+
+    /* SIDEBAR */
+    .sidebar { width: var(--sidebar-w); background: var(--primary); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 50; padding: 1.5rem 0; }
+    .sidebar-logo { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; color: #fff; padding: 0 1.5rem; margin-bottom: 2rem; text-decoration: none; display: block; letter-spacing: -0.03em; }
+    .sidebar-logo span { color: var(--accent); }
+    .nav-section { padding: 0 0.75rem; margin-bottom: 0.5rem; }
+    .nav-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(255,255,255,0.3); padding: 0 0.75rem; margin-bottom: 0.5rem; }
+    .nav-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.65rem 0.75rem; border-radius: 10px; color: rgba(255,255,255,0.55); text-decoration: none; font-size: 0.875rem; font-weight: 500; transition: all 0.2s; cursor: pointer; margin-bottom: 2px; border: none; background: none; width: 100%; text-align: left; }
+    .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.9); }
+    .nav-item.active { background: rgba(233,69,96,0.15); color: #fff; }
+    .nav-icon { font-size: 1.1rem; width: 20px; text-align: center; flex-shrink: 0; }
+    .nav-badge { margin-left: auto; background: var(--accent); color: #fff; font-size: 0.65rem; font-weight: 700; padding: 1px 6px; border-radius: 50px; }
+    .sidebar-bottom { margin-top: auto; padding: 0 0.75rem; border-top: 1px solid rgba(255,255,255,0.07); padding-top: 1rem; }
+    .user-mini { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem 0.75rem; border-radius: 10px; cursor: pointer; transition: background 0.2s; }
+    .user-mini:hover { background: rgba(255,255,255,0.07); }
+    .um-avatar { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #f97316); display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; color: #fff; flex-shrink: 0; }
+    .um-name { font-size: 0.82rem; font-weight: 600; color: #fff; }
+    .um-plan { font-size: 0.7rem; color: rgba(255,255,255,0.4); }
+
+    /* MAIN */
+    .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; }
+    .topbar { position: sticky; top: 0; z-index: 40; background: rgba(248,247,244,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0.875rem 2rem; gap: 1rem; }
+    .topbar-left h1 { font-family: 'Syne', sans-serif; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+    .topbar-left p { font-size: 0.8rem; color: var(--muted); margin-top: 1px; }
+    .topbar-right { display: flex; align-items: center; gap: 0.75rem; }
+    .btn-sm { padding: 0.5rem 1.1rem; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-size: 0.82rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; display: inline-flex; align-items: center; gap: 0.4rem; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-dark); }
+    .btn-outline { background: transparent; color: var(--primary); border: 1.5px solid var(--border); }
+    .btn-outline:hover { border-color: var(--primary); }
+    .content { padding: 2rem; flex: 1; }
+
+    /* PROFILE HEADER */
+    .profile-header-card { background: var(--card); border-radius: 20px; border: 1px solid var(--border); overflow: hidden; margin-bottom: 1.5rem; }
+    .profile-cover { height: 140px; background: linear-gradient(135deg, var(--primary) 0%, #0f3460 50%, #16213e 100%); position: relative; }
+    .cover-pattern { position: absolute; inset: 0; opacity: 0.15; background-image: radial-gradient(circle at 20% 50%, #e94560 0%, transparent 40%), radial-gradient(circle at 80% 20%, #3b82f6 0%, transparent 35%); }
+    .edit-cover-btn { position: absolute; top: 1rem; right: 1rem; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.2); color: #fff; padding: 0.35rem 0.75rem; border-radius: 50px; font-size: 0.75rem; cursor: pointer; backdrop-filter: blur(8px); transition: all 0.2s; font-family: 'DM Sans', sans-serif; font-weight: 500; }
+    .edit-cover-btn:hover { background: rgba(255,255,255,0.25); }
+    .profile-info-row { display: flex; align-items: flex-end; justify-content: space-between; padding: 0 2rem 1.5rem; gap: 1rem; flex-wrap: wrap; }
+    .profile-avatar-wrap { margin-top: -48px; position: relative; flex-shrink: 0; }
+    .profile-avatar { width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), #f97316); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 2rem; font-weight: 800; color: #fff; border: 4px solid var(--card); box-shadow: 0 4px 16px rgba(0,0,0,0.12); }
+    .avatar-edit-btn { position: absolute; bottom: 2px; right: 2px; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); border: 2px solid var(--card); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; cursor: pointer; transition: all 0.2s; }
+    .avatar-edit-btn:hover { background: var(--accent-dark); transform: scale(1.1); }
+    .online-badge { position: absolute; top: 8px; right: 4px; width: 14px; height: 14px; border-radius: 50%; background: var(--green); border: 2px solid var(--card); }
+    .profile-meta { flex: 1; padding-top: 1.25rem; min-width: 200px; }
+    .profile-name { font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .verified-badge { background: #dbeafe; color: #1d4ed8; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 50px; font-family: 'DM Sans', sans-serif; }
+    .profile-handle { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem; }
+    .profile-bio { font-size: 0.875rem; color: var(--text); line-height: 1.6; max-width: 500px; margin-bottom: 0.75rem; }
+    .profile-meta-tags { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .meta-tag { display: flex; align-items: center; gap: 0.35rem; font-size: 0.8rem; color: var(--muted); }
+    .profile-actions { display: flex; gap: 0.75rem; flex-shrink: 0; padding-top: 1.25rem; }
+    .profile-stats-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--border); }
+    .pss-item { padding: 1rem 1.5rem; text-align: center; border-right: 1px solid var(--border); }
+    .pss-item:last-child { border-right: none; }
+    .pss-num { font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800; }
+    .pss-label { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    /* TABS */
+    .profile-tabs { display: flex; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 1.5rem; width: fit-content; gap: 2px; }
+    .ptab { padding: 0.5rem 1.25rem; border-radius: 8px; font-size: 0.85rem; font-weight: 500; cursor: pointer; border: none; background: none; color: var(--muted); transition: all 0.2s; font-family: 'DM Sans', sans-serif; }
+    .ptab.active { background: var(--primary); color: #fff; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* GRID */
+    .profile-grid { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; }
+
+    /* CARD */
+    .card { background: var(--card); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+    .card-header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border); }
+    .card-title { font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem; }
+    .card-body { padding: 1.5rem; }
+    .card-action { font-size: 0.78rem; color: var(--accent); cursor: pointer; background: none; border: none; font-weight: 500; font-family: 'DM Sans', sans-serif; }
+    .card-action:hover { text-decoration: underline; }
+
+    /* SKILLS */
+    .skills-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+    .skill-group-label { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.875rem; }
+    .skill-pill-list { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1rem; min-height: 36px; }
+    .skill-pill { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.35rem 0.85rem; border-radius: 50px; font-size: 0.8rem; font-weight: 500; }
+    .sp-teach { background: #fee2e2; color: var(--accent); border: 1px solid rgba(233,69,96,0.2); }
+    .sp-learn { background: #dbeafe; color: #1d4ed8; border: 1px solid rgba(59,130,246,0.2); }
+    .sp-remove { background: none; border: none; cursor: pointer; opacity: 0.6; font-size: 0.75rem; transition: opacity 0.2s; color: inherit; }
+    .sp-remove:hover { opacity: 1; }
+    .add-skill-row { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+    .add-skill-input { flex: 1; padding: 0.5rem 0.875rem; border-radius: 50px; border: 1.5px solid var(--border); background: var(--bg); font-family: 'DM Sans', sans-serif; font-size: 0.85rem; outline: none; transition: border-color 0.2s; }
+    .add-skill-input:focus { border-color: var(--accent); }
+    .add-skill-btn { padding: 0.5rem 1rem; border-radius: 50px; background: var(--accent); color: #fff; border: none; font-size: 0.82rem; font-weight: 600; cursor: pointer; font-family: 'DM Sans', sans-serif; }
+    .add-skill-btn:hover { background: var(--accent-dark); }
+
+    /* AVAILABILITY */
+    .avail-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.5rem; margin-bottom: 1.25rem; }
+    .day-col { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; }
+    .day-name { font-size: 0.7rem; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+    .day-slot { width: 100%; aspect-ratio: 1.2; border-radius: 8px; border: 1.5px solid var(--border); background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 0.6rem; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.2s; text-align: center; line-height: 1.2; }
+    .day-slot:hover { border-color: var(--accent); color: var(--accent); }
+    .day-slot.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+    /* FORM */
+    .form-field { margin-bottom: 1.1rem; }
+    .form-label { font-size: 0.82rem; font-weight: 600; color: var(--text); margin-bottom: 0.4rem; display: block; }
+    .form-input { width: 100%; padding: 0.65rem 0.875rem; border: 1.5px solid var(--border); border-radius: 10px; background: var(--bg); font-family: 'DM Sans', sans-serif; font-size: 0.9rem; color: var(--text); outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+    .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(233,69,96,0.08); }
+    textarea.form-input { resize: vertical; min-height: 80px; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.875rem; }
+    .form-hint { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+    select.form-input { padding-left: 0.875rem; }
+
+    /* RATINGS */
+    .rating-summary { display: flex; align-items: center; gap: 2rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .rating-big { font-family: 'Syne', sans-serif; font-size: 3.5rem; font-weight: 800; line-height: 1; }
+    .rating-stars { color: #f59e0b; font-size: 1.2rem; letter-spacing: 2px; margin-top: 2px; }
+    .rating-count { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .rating-bars { flex: 1; min-width: 180px; }
+    .rating-bar-row { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.4rem; }
+    .rb-label { font-size: 0.75rem; color: var(--muted); min-width: 30px; }
+    .rb-track { flex: 1; height: 6px; background: var(--border); border-radius: 6px; overflow: hidden; }
+    .rb-fill { height: 100%; border-radius: 6px; background: #f59e0b; }
+    .rb-count { font-size: 0.72rem; color: var(--muted); min-width: 20px; text-align: right; }
+    .review-item { padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
+    .review-item:last-child { border-bottom: none; }
+    .review-header { display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem; }
+    .rev-avatar { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.78rem; font-weight: 700; flex-shrink: 0; }
+    .rev-name { font-weight: 600; font-size: 0.875rem; }
+    .rev-date { font-size: 0.72rem; color: var(--muted); }
+    .rev-stars { color: #f59e0b; font-size: 0.8rem; margin-left: auto; }
+    .rev-text { font-size: 0.855rem; color: var(--muted); line-height: 1.6; }
+    .rev-skill-tag { display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.72rem; font-weight: 500; padding: 0.15rem 0.5rem; border-radius: 50px; background: #f1f5f9; color: var(--muted); margin-top: 0.4rem; }
+
+    /* SESSIONS */
+    .session-row { display: flex; align-items: center; gap: 1rem; padding: 0.875rem 0; border-bottom: 1px solid var(--border); }
+    .session-row:last-child { border-bottom: none; }
+    .sess-avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 0.8rem; font-weight: 700; flex-shrink: 0; }
+    .sess-info { flex: 1; }
+    .sess-name { font-weight: 600; font-size: 0.875rem; }
+    .sess-detail { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .sess-right { text-align: right; }
+    .sess-status { font-size: 0.72rem; font-weight: 600; padding: 0.2rem 0.6rem; border-radius: 50px; }
+    .s-done { background: #dcfce7; color: #166534; }
+    .s-upcoming { background: #dbeafe; color: #1d4ed8; }
+    .sess-date { font-size: 0.72rem; color: var(--muted); margin-top: 3px; }
+
+    /* PROGRESS RING */
+    .progress-ring { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+    .progress-ring svg { transform: rotate(-90deg); }
+    .ring-text { position: absolute; font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.3rem; text-align: center; }
+    .ring-sub { font-size: 0.6rem; font-weight: 500; color: var(--muted); display: block; }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(4px); z-index: 200; display: none; align-items: center; justify-content: center; }
+    .modal-overlay.open { display: flex; }
+    .modal { background: var(--card); border-radius: 20px; padding: 2rem; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto; position: relative; }
+    .modal-close { position: absolute; top: 1rem; right: 1rem; background: var(--bg); border: 1px solid var(--border); border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; }
+    .modal-title { font-family: 'Syne', sans-serif; font-size: 1.2rem; font-weight: 800; margin-bottom: 1.5rem; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 1.5rem; right: 1.5rem; background: var(--primary); color: #fff; padding: 0.75rem 1.25rem; border-radius: 12px; font-size: 0.85rem; display: flex; align-items: center; gap: 0.5rem; transform: translateY(80px); opacity: 0; transition: all 0.35s cubic-bezier(0.34,1.56,0.64,1); z-index: 999; box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    @media (max-width: 1100px) { .profile-grid { grid-template-columns: 1fr; } }
+    @media (max-width: 768px) { .sidebar { display: none; } .main { margin-left: 0; } .skills-two-col { grid-template-columns: 1fr; } .profile-stats-strip { grid-template-columns: repeat(2,1fr); } .form-row { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <a href="index.html" class="sidebar-logo">Skill<span>Swap</span></a>
+    <div class="nav-section">
+      <div class="nav-label">Main</div>
+      <a href="dashboard.html" class="nav-item"><span class="nav-icon">🏠</span> Dashboard</a>
+      <a href="match.html" class="nav-item"><span class="nav-icon">🔍</span> Find Matches <span class="nav-badge">3</span></a>
+      <a href="chat.html" class="nav-item"><span class="nav-icon">💬</span> Messages <span class="nav-badge">2</span></a>
+      <button class="nav-item" onclick="showToast('Sessions coming soon!')"><span class="nav-icon">📅</span> Sessions</button>
+    </div>
+    <div class="nav-section">
+      <div class="nav-label">Account</div>
+      <a href="profile.html" class="nav-item active"><span class="nav-icon">👤</span> My Profile</a>
+      <button class="nav-item" onclick="showToast('Skills page coming soon!')"><span class="nav-icon">🎯</span> My Skills</button>
+      <button class="nav-item" onclick="showToast('Ratings coming soon!')"><span class="nav-icon">⭐</span> Ratings</button>
+      <button class="nav-item" onclick="showToast('Settings coming soon!')"><span class="nav-icon">⚙️</span> Settings</button>
+    </div>
+    <div class="sidebar-bottom">
+      <div class="nav-item" style="color:rgba(255,255,255,0.4);font-size:0.78rem;cursor:default;padding:0.4rem 0.75rem;">
+        Free Plan · <span style="color:var(--accent);cursor:pointer;" onclick="showToast('Upgrade coming soon!')">Upgrade</span>
+      </div>
+      <div class="user-mini">
+        <div class="um-avatar">DU</div>
+        <div><div class="um-name">Demo U.</div><div class="um-plan">Free Account</div></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <h1>My Profile</h1>
+        <p>Manage your skills, availability, and personal info</p>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-sm btn-outline" onclick="openModal()">Edit Profile</button>
+        <button class="btn-sm btn-accent" onclick="showToast('Profile link copied!')">Share Profile</button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- PROFILE HEADER -->
+      <div class="profile-header-card">
+        <div class="profile-cover">
+          <div class="cover-pattern"></div>
+          <button class="edit-cover-btn" onclick="showToast('Cover upload coming soon!')">Edit Cover</button>
+        </div>
+        <div class="profile-info-row">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar">DU</div>
+            <div class="online-badge"></div>
+            <div class="avatar-edit-btn" onclick="showToast('Photo upload coming soon!')">+</div>
+          </div>
+          <div class="profile-meta">
+            <div class="profile-name">Demo User <span class="verified-badge">Free</span></div>
+            <div class="profile-handle">@demo.user · Mumbai, Maharashtra</div>
+            <div class="profile-bio">MCA student at ABC Engineering College passionate about web development. Looking to learn UI/UX Design and Python while teaching React.js and Java.</div>
+            <div class="profile-meta-tags">
+              <span class="meta-tag">🎓 MCA · State University</span>
+              <span class="meta-tag">🏫 ABC Engineering College</span>
+              <span class="meta-tag">📅 Joined May 2025</span>
+              <span class="meta-tag" style="color:var(--green);">Online now</span>
+            </div>
+          </div>
+          <div class="profile-actions">
+            <button class="btn-sm btn-outline" onclick="openModal()">Edit</button>
+            <button class="btn-sm btn-accent" onclick="showToast('Link copied!')">Share</button>
+          </div>
+        </div>
+        <div class="profile-stats-strip">
+          <div class="pss-item"><div class="pss-num">12</div><div class="pss-label">Total Matches</div></div>
+          <div class="pss-item"><div class="pss-num">8</div><div class="pss-label">Sessions Done</div></div>
+          <div class="pss-item"><div class="pss-num" style="color:#f59e0b;">4.8 ★</div><div class="pss-label">Avg Rating</div></div>
+          <div class="pss-item"><div class="pss-num">5</div><div class="pss-label">Skills Listed</div></div>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="profile-tabs">
+        <button class="ptab active" onclick="switchTab('skills',this)">Skills</button>
+        <button class="ptab" onclick="switchTab('availability',this)">Availability</button>
+        <button class="ptab" onclick="switchTab('ratings',this)">Ratings</button>
+        <button class="ptab" onclick="switchTab('sessions',this)">Sessions</button>
+        <button class="ptab" onclick="switchTab('progress',this)">Progress</button>
+      </div>
+
+      <!-- TAB: SKILLS -->
+      <div class="tab-panel active" id="tab-skills">
+        <div class="profile-grid">
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title">My Skills</div>
+              <button class="card-action" onclick="showToast('Skills saved!')">Save Changes</button>
+            </div>
+            <div class="card-body">
+              <div class="skills-two-col">
+                <div>
+                  <div class="skill-group-label">Skills I Can Teach</div>
+                  <div class="skill-pill-list" id="teach-pills">
+                    <span class="skill-pill sp-teach">React.js <button class="sp-remove" onclick="removePill(this)">x</button></span>
+                    <span class="skill-pill sp-teach">Java <button class="sp-remove" onclick="removePill(this)">x</button></span>
+                    <span class="skill-pill sp-teach">MySQL <button class="sp-remove" onclick="removePill(this)">x</button></span>
+                    <span class="skill-pill sp-teach">Spring Boot <button class="sp-remove" onclick="removePill(this)">x</button></span>
+                  </div>
+                  <div class="add-skill-row">
+                    <input class="add-skill-input" id="teach-input" placeholder="Add skill, press Enter" onkeydown="addSkill(event,'teach-pills','sp-teach')"/>
+                    <button class="add-skill-btn" onclick="addSkillBtn('teach-input','teach-pills','sp-teach')">+ Add</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="skill-group-label">Skills I Want to Learn</div>
+                  <div class="skill-pill-list" id="learn-pills">
+                    <span class="skill-pill sp-learn">UI/UX Design <button class="sp-remove" onclick="removePill(this)">x</button></span>
+                    <span class="skill-pill sp-learn">Python <button class="sp-remove" onclick="removePill(this)">x</button></span>
+                    <span class="skill-pill sp-learn">Machine Learning <button class="sp-remove" onclick="removePill(this)">x</button></span>
+                  </div>
+                  <div class="add-skill-row">
+                    <input class="add-skill-input" id="learn-input" placeholder="Add skill, press Enter" onkeydown="addSkill(event,'learn-pills','sp-learn')"/>
+                    <button class="add-skill-btn" onclick="addSkillBtn('learn-input','learn-pills','sp-learn')">+ Add</button>
+                  </div>
+                </div>
+              </div>
+              <div style="margin-top:1.5rem;padding-top:1.5rem;border-top:1px solid var(--border);">
+                <div class="skill-group-label">Skill Proficiency</div>
+                <div id="skill-bars"></div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:1.5rem;">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Profile Strength</div></div>
+              <div class="card-body" style="display:flex;flex-direction:column;align-items:center;gap:1rem;">
+                <div class="progress-ring">
+                  <svg width="100" height="100" viewBox="0 0 100 100">
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="#e5e7eb" stroke-width="9"/>
+                    <circle cx="50" cy="50" r="42" fill="none" stroke="#e94560" stroke-width="9" stroke-dasharray="264" stroke-dashoffset="53" stroke-linecap="round"/>
+                  </svg>
+                  <div class="ring-text">80%<span class="ring-sub">complete</span></div>
+                </div>
+                <div style="width:100%;display:flex;flex-direction:column;gap:0.6rem;">
+                  <div style="display:flex;justify-content:space-between;font-size:0.82rem;"><span>Basic info</span><span style="color:var(--green);font-weight:600;">Done</span></div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.82rem;"><span>Skills added</span><span style="color:var(--green);font-weight:600;">Done</span></div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.82rem;"><span>Availability set</span><span style="color:var(--yellow);font-weight:600;">Pending</span></div>
+                  <div style="display:flex;justify-content:space-between;font-size:0.82rem;"><span>Profile photo</span><span style="color:var(--yellow);font-weight:600;">Pending</span></div>
+                </div>
+                <button class="btn-sm btn-accent" style="width:100%;justify-content:center;border-radius:10px;" onclick="switchTab('availability',document.querySelectorAll('.ptab')[1])">Complete Profile</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Quick Info</div><button class="card-action" onclick="openModal()">Edit</button></div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:0.75rem;">
+                <div style="display:flex;gap:0.6rem;font-size:0.85rem;"><span>📍</span><span>Mumbai, Maharashtra</span></div>
+                <div style="display:flex;gap:0.6rem;font-size:0.85rem;"><span>🎓</span><span>MCA · ABC Engineering College · State University</span></div>
+                <div style="display:flex;gap:0.6rem;font-size:0.85rem;"><span>🌐</span><span style="color:var(--accent);">github.com/alex-dev</span></div>
+                <div style="display:flex;gap:0.6rem;font-size:0.85rem;"><span>💼</span><span>Student & Web Developer</span></div>
+                <div style="display:flex;gap:0.6rem;font-size:0.85rem;"><span>🗣️</span><span>Hindi, English</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: AVAILABILITY -->
+      <div class="tab-panel" id="tab-availability">
+        <div class="profile-grid">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Weekly Availability</div><button class="card-action" onclick="showToast('Availability saved!')">Save</button></div>
+            <div class="card-body">
+              <p style="font-size:0.85rem;color:var(--muted);margin-bottom:1.25rem;">Click slots to mark your available time for skill exchange sessions.</p>
+              <div class="avail-grid" id="avail-grid"></div>
+              <div style="display:flex;gap:1rem;font-size:0.78rem;color:var(--muted);margin-top:0.75rem;">
+                <span style="display:flex;align-items:center;gap:0.35rem;"><span style="width:12px;height:12px;border-radius:3px;background:var(--accent);display:inline-block;"></span>Available</span>
+                <span style="display:flex;align-items:center;gap:0.35rem;"><span style="width:12px;height:12px;border-radius:3px;background:var(--border);display:inline-block;"></span>Unavailable</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:1.5rem;">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Session Preferences</div></div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:0.875rem;">
+                <div class="form-field"><label class="form-label">Preferred Duration</label><select class="form-input"><option>30 minutes</option><option selected>1 hour</option><option>1.5 hours</option><option>2 hours</option></select></div>
+                <div class="form-field"><label class="form-label">Session Mode</label><select class="form-input"><option>Video Call (Google Meet)</option><option selected>Both Chat and Video</option><option>Chat Only</option></select></div>
+                <div class="form-field" style="margin-bottom:0;"><label class="form-label">Timezone</label><select class="form-input"><option selected>IST (UTC+5:30) India</option><option>UTC+0 London</option></select></div>
+                <button class="btn-sm btn-accent" style="width:100%;justify-content:center;border-radius:10px;" onclick="showToast('Preferences saved!')">Save Preferences</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Summary</div></div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:0.6rem;font-size:0.85rem;">
+                <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Slots selected</span><span id="slots-count" style="font-weight:700;">0 slots</span></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Hours/week</span><span id="hours-count" style="font-weight:700;">0 hrs</span></div>
+                <div style="display:flex;justify-content:space-between;"><span style="color:var(--muted);">Best window</span><span style="font-weight:700;color:var(--accent);">Evenings</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: RATINGS -->
+      <div class="tab-panel" id="tab-ratings">
+        <div class="profile-grid">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Reviews & Ratings</div></div>
+            <div class="card-body">
+              <div class="rating-summary">
+                <div><div class="rating-big">4.8</div><div class="rating-stars">★★★★★</div><div class="rating-count">Based on 6 reviews</div></div>
+                <div class="rating-bars">
+                  <div class="rating-bar-row"><span class="rb-label">5 ★</span><div class="rb-track"><div class="rb-fill" style="width:80%"></div></div><span class="rb-count">5</span></div>
+                  <div class="rating-bar-row"><span class="rb-label">4 ★</span><div class="rb-track"><div class="rb-fill" style="width:15%"></div></div><span class="rb-count">1</span></div>
+                  <div class="rating-bar-row"><span class="rb-label">3 ★</span><div class="rb-track"><div class="rb-fill" style="width:0%"></div></div><span class="rb-count">0</span></div>
+                  <div class="rating-bar-row"><span class="rb-label">2 ★</span><div class="rb-track"><div class="rb-fill" style="width:0%"></div></div><span class="rb-count">0</span></div>
+                  <div class="rating-bar-row"><span class="rb-label">1 ★</span><div class="rb-track"><div class="rb-fill" style="width:0%"></div></div><span class="rb-count">0</span></div>
+                </div>
+              </div>
+              <div class="review-item">
+                <div class="review-header"><div class="rev-avatar" style="background:#fee2e2;color:#e94560;">PK</div><div><div class="rev-name">Priya Kaur</div><div class="rev-date">18 May 2026</div></div><div class="rev-stars">★★★★★</div></div>
+                <div class="rev-text">Alex is an excellent React.js teacher! She explained concepts clearly and was very patient. Highly recommend for web development sessions.</div>
+                <span class="rev-skill-tag">React.js session</span>
+              </div>
+              <div class="review-item">
+                <div class="review-header"><div class="rev-avatar" style="background:#dbeafe;color:#1d4ed8;">RS</div><div><div class="rev-name">Rahul Sharma</div><div class="rev-date">10 May 2026</div></div><div class="rev-stars">★★★★★</div></div>
+                <div class="rev-text">Great experience! She helped me understand Spring Boot concepts step by step. Very organized and knowledgeable.</div>
+                <span class="rev-skill-tag">Spring Boot session</span>
+              </div>
+              <div class="review-item">
+                <div class="review-header"><div class="rev-avatar" style="background:#dcfce7;color:#166534;">AM</div><div><div class="rev-name">Anjali Mehta</div><div class="rev-date">2 May 2026</div></div><div class="rev-stars">★★★★☆</div></div>
+                <div class="rev-text">Really good session on Java. Alex gave practical examples which made it easy to understand. Would love to do more sessions!</div>
+                <span class="rev-skill-tag">Java session</span>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:1.5rem;">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Achievements</div></div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:0.75rem;">
+                <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--bg);border-radius:10px;"><span style="font-size:1.5rem;">🌟</span><div><div style="font-size:0.85rem;font-weight:600;">Top Teacher</div><div style="font-size:0.72rem;color:var(--muted);">5+ sessions with 5-star rating</div></div></div>
+                <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--bg);border-radius:10px;"><span style="font-size:1.5rem;">🤝</span><div><div style="font-size:0.85rem;font-weight:600;">Active Exchanger</div><div style="font-size:0.72rem;color:var(--muted);">10+ successful matches</div></div></div>
+                <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--bg);border-radius:10px;opacity:0.5;"><span style="font-size:1.5rem;">💎</span><div><div style="font-size:0.85rem;font-weight:600;">Skill Master</div><div style="font-size:0.72rem;color:var(--muted);">Complete 20 sessions to unlock</div></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: SESSIONS -->
+      <div class="tab-panel" id="tab-sessions">
+        <div class="card">
+          <div class="card-header"><div class="card-title">Session History</div><button class="card-action" onclick="showToast('Exporting...')">Export CSV</button></div>
+          <div class="card-body">
+            <div class="session-row"><div class="sess-avatar" style="background:#fee2e2;color:#e94560;">PK</div><div class="sess-info"><div class="sess-name">Priya Kaur</div><div class="sess-detail">React.js + Python · 1 hour · Video Call</div></div><div class="sess-right"><span class="sess-status s-done">Completed</span><div class="sess-date">18 May 2026</div></div></div>
+            <div class="session-row"><div class="sess-avatar" style="background:#dbeafe;color:#1d4ed8;">RS</div><div class="sess-info"><div class="sess-name">Rahul Sharma</div><div class="sess-detail">Spring Boot + Figma · 1.5 hours · Video</div></div><div class="sess-right"><span class="sess-status s-done">Completed</span><div class="sess-date">10 May 2026</div></div></div>
+            <div class="session-row"><div class="sess-avatar" style="background:#dcfce7;color:#166534;">AM</div><div class="sess-info"><div class="sess-name">Anjali Mehta</div><div class="sess-detail">Java + Photography · 1 hour · Chat</div></div><div class="sess-right"><span class="sess-status s-done">Completed</span><div class="sess-date">2 May 2026</div></div></div>
+            <div class="session-row"><div class="sess-avatar" style="background:#ede9fe;color:#7c3aed;">VT</div><div class="sess-info"><div class="sess-name">Vikram Tiwari</div><div class="sess-detail">React.js + Guitar · 1 hour · Video</div></div><div class="sess-right"><span class="sess-status s-upcoming">Upcoming</span><div class="sess-date">23 May 2026 · 6 PM</div></div></div>
+            <div class="session-row"><div class="sess-avatar" style="background:#fef9c3;color:#92400e;">NK</div><div class="sess-info"><div class="sess-name">Neha Kapse</div><div class="sess-detail">MySQL + UI/UX Design · 1 hour · Chat</div></div><div class="sess-right"><span class="sess-status s-upcoming">Upcoming</span><div class="sess-date">25 May 2026 · 11 AM</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: PROGRESS -->
+      <div class="tab-panel" id="tab-progress">
+        <div class="profile-grid">
+          <div style="display:flex;flex-direction:column;gap:1.5rem;">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Learning Progress</div></div>
+              <div class="card-body">
+                <div style="margin-bottom:1.5rem;">
+                  <div class="skill-group-label">Skills Being Learned</div>
+                  <div style="display:flex;flex-direction:column;gap:1rem;">
+                    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:0.85rem;"><span>UI/UX Design</span><span style="color:var(--muted);">2 sessions</span></div><div style="height:8px;background:var(--border);border-radius:8px;overflow:hidden;"><div style="width:20%;height:100%;background:var(--blue);border-radius:8px;"></div></div></div>
+                    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:0.85rem;"><span>Python</span><span style="color:var(--muted);">1 session</span></div><div style="height:8px;background:var(--border);border-radius:8px;overflow:hidden;"><div style="width:10%;height:100%;background:var(--blue);border-radius:8px;"></div></div></div>
+                    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:0.85rem;"><span>Machine Learning</span><span style="color:var(--muted);">Not started</span></div><div style="height:8px;background:var(--border);border-radius:8px;overflow:hidden;"><div style="width:0%;height:100%;background:var(--blue);border-radius:8px;"></div></div></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="skill-group-label">Skills Being Taught</div>
+                  <div style="display:flex;flex-direction:column;gap:1rem;">
+                    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:0.85rem;"><span>React.js</span><span style="color:var(--muted);">4 sessions · Expert</span></div><div style="height:8px;background:var(--border);border-radius:8px;overflow:hidden;"><div style="width:90%;height:100%;background:var(--accent);border-radius:8px;"></div></div></div>
+                    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:0.85rem;"><span>Java</span><span style="color:var(--muted);">3 sessions · Intermediate</span></div><div style="height:8px;background:var(--border);border-radius:8px;overflow:hidden;"><div style="width:60%;height:100%;background:var(--accent);border-radius:8px;"></div></div></div>
+                    <div><div style="display:flex;justify-content:space-between;margin-bottom:4px;font-size:0.85rem;"><span>MySQL</span><span style="color:var(--muted);">1 session · Intermediate</span></div><div style="height:8px;background:var(--border);border-radius:8px;overflow:hidden;"><div style="width:55%;height:100%;background:var(--accent);border-radius:8px;"></div></div></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:1.5rem;">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Goals</div><button class="card-action" onclick="showToast('Goals saved!')">Edit</button></div>
+              <div class="card-body" style="display:flex;flex-direction:column;gap:0.75rem;">
+                <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--bg);border-radius:10px;"><input type="checkbox" checked disabled style="accent-color:var(--accent);width:16px;height:16px;"/><span style="font-size:0.85rem;text-decoration:line-through;color:var(--muted);">Complete 5 sessions</span><span style="margin-left:auto;font-size:0.7rem;color:var(--green);font-weight:700;">Done</span></div>
+                <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--bg);border-radius:10px;"><input type="checkbox" style="accent-color:var(--accent);width:16px;height:16px;"/><span style="font-size:0.85rem;">Learn UI/UX basics (3 sessions)</span><span style="margin-left:auto;font-size:0.7rem;color:var(--muted);">2/3</span></div>
+                <div style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem;background:var(--bg);border-radius:10px;"><input type="checkbox" style="accent-color:var(--accent);width:16px;height:16px;"/><span style="font-size:0.85rem;">Achieve 4.5+ rating</span><span style="margin-left:auto;font-size:0.7rem;color:var(--green);font-weight:700;">4.8 Done</span></div>
+                <button class="btn-sm btn-outline" style="width:100%;justify-content:center;border-radius:10px;" onclick="showToast('Add goal coming soon!')">+ Add Goal</button>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Activity Streak</div></div>
+              <div class="card-body" style="text-align:center;">
+                <div style="font-family:'Syne',sans-serif;font-size:2.5rem;font-weight:800;color:var(--accent);">7 day streak</div>
+                <div style="font-size:0.85rem;color:var(--muted);margin-top:4px;">Keep it up!</div>
+                <div style="display:flex;gap:4px;justify-content:center;margin-top:1rem;">
+                  <div style="width:30px;height:30px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#fff;font-weight:700;">M</div>
+                  <div style="width:30px;height:30px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#fff;font-weight:700;">T</div>
+                  <div style="width:30px;height:30px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#fff;font-weight:700;">W</div>
+                  <div style="width:30px;height:30px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#fff;font-weight:700;">T</div>
+                  <div style="width:30px;height:30px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#fff;font-weight:700;">F</div>
+                  <div style="width:30px;height:30px;background:var(--accent);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:#fff;font-weight:700;">S</div>
+                  <div style="width:30px;height:30px;background:var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:0.65rem;color:var(--muted);font-weight:700;">S</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- EDIT MODAL -->
+<div class="modal-overlay" id="editModal" onclick="closeOutside(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">x</button>
+    <div class="modal-title">Edit Profile</div>
+    <div class="form-row">
+      <div class="form-field"><label class="form-label">First Name</label><input class="form-input" value="Alex"/></div>
+      <div class="form-field"><label class="form-label">Last Name</label><input class="form-input" value="Johnson"/></div>
+    </div>
+    <div class="form-field"><label class="form-label">Email</label><input class="form-input" type="email" value="user@skillswap.com"/></div>
+    <div class="form-field"><label class="form-label">Username</label><input class="form-input" value="demo.user"/><div class="form-hint">skillswap.app/@demo.user</div></div>
+    <div class="form-field"><label class="form-label">Bio</label><textarea class="form-input">MCA student at ABC Engineering College passionate about web development. Looking to learn UI/UX Design and Python.</textarea></div>
+    <div class="form-row">
+      <div class="form-field"><label class="form-label">Location</label><input class="form-input" value="Mumbai, Maharashtra"/></div>
+      <div class="form-field"><label class="form-label">College</label><input class="form-input" value="ABC Engineering College"/></div>
+    </div>
+    <div class="form-field"><label class="form-label">GitHub / Portfolio</label><input class="form-input" value="github.com/alex-dev"/></div>
+    <div class="form-field" style="margin-bottom:1.5rem;"><label class="form-label">Languages</label><input class="form-input" value="Hindi, English"/></div>
+    <div style="display:flex;gap:0.75rem;">
+      <button class="btn-sm btn-outline" style="flex:1;justify-content:center;border-radius:10px;" onclick="closeModal()">Cancel</button>
+      <button class="btn-sm btn-accent" style="flex:1;justify-content:center;border-radius:10px;" onclick="saveProfile()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><span id="t-icon">ok</span>&nbsp;<span id="t-msg"></span></div>
+
+<script>
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.ptab').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    if (btn) btn.classList.add('active');
+  }
+  function openModal() { document.getElementById('editModal').classList.add('open'); }
+  function closeModal() { document.getElementById('editModal').classList.remove('open'); }
+  function closeOutside(e) { if (e.target === document.getElementById('editModal')) closeModal(); }
+  function saveProfile() { closeModal(); showToast('Profile updated successfully!'); }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('t-msg').textContent = msg;
+    document.getElementById('t-icon').textContent = 'ok';
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+  function removePill(btn) { btn.closest('.skill-pill').remove(); showToast('Skill removed'); }
+  function addSkill(e, listId, cls) {
+    if (e.key !== 'Enter') return; e.preventDefault();
+    const val = e.target.value.trim(); if (!val) return;
+    appendPill(listId, cls, val); e.target.value = '';
+  }
+  function addSkillBtn(inputId, listId, cls) {
+    const input = document.getElementById(inputId); const val = input.value.trim(); if (!val) return;
+    appendPill(listId, cls, val); input.value = '';
+  }
+  function appendPill(listId, cls, val) {
+    const list = document.getElementById(listId);
+    const pill = document.createElement('span');
+    pill.className = 'skill-pill ' + cls;
+    pill.innerHTML = val + ' <button class="sp-remove" onclick="removePill(this)">x</button>';
+    list.appendChild(pill); showToast('Skill added: ' + val);
+  }
+
+  // Availability grid
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const slots = ['Morning','Afternoon','Evening','Night'];
+  let selectedSlots = 0;
+  function buildAvailGrid() {
+    const grid = document.getElementById('avail-grid'); if (!grid) return;
+    grid.innerHTML = '';
+    days.forEach(d => {
+      const col = document.createElement('div'); col.className = 'day-col';
+      col.innerHTML = '<div class="day-name">' + d + '</div>';
+      slots.forEach(s => {
+        const slot = document.createElement('div'); slot.className = 'day-slot'; slot.textContent = s;
+        if ((d==='Mon'||d==='Wed'||d==='Fri') && (s==='Evening'||s==='Night')) { slot.classList.add('selected'); selectedSlots++; }
+        slot.onclick = () => { slot.classList.toggle('selected'); selectedSlots += slot.classList.contains('selected') ? 1 : -1; updateCounts(); };
+        col.appendChild(slot);
+      });
+      grid.appendChild(col);
+    });
+    updateCounts();
+  }
+  function updateCounts() {
+    const sc = document.getElementById('slots-count'); const hc = document.getElementById('hours-count');
+    if (sc) sc.textContent = selectedSlots + ' slots';
+    if (hc) hc.textContent = selectedSlots + ' hrs';
+  }
+  buildAvailGrid();
+
+  // Skill bars
+  const skillData = [{name:'React.js',pct:90,color:'#e94560'},{name:'Java',pct:60,color:'#e94560'},{name:'MySQL',pct:55,color:'#e94560'},{name:'Spring Boot',pct:35,color:'#e94560'}];
+  const barsEl = document.getElementById('skill-bars');
+  if (barsEl) {
+    skillData.forEach(s => {
+      barsEl.innerHTML += '<div style="margin-bottom:0.75rem;"><div style="display:flex;justify-content:space-between;font-size:0.83rem;margin-bottom:4px;"><span>' + s.name + '</span><span style="color:var(--muted);">' + s.pct + '%</span></div><div style="height:6px;background:var(--border);border-radius:6px;overflow:hidden;"><div style="width:' + s.pct + '%;height:100%;background:' + s.color + ';border-radius:6px;transition:width 1s ease;"></div></div></div>';
+    });
+  }
+</script>
+</body>
+</html>

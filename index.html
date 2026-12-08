@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SkillSwap — Exchange Skills, Grow Together</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --primary: #1a1a2e;
+      --accent: #e94560;
+      --accent2: #0f3460;
+      --teal: #16213e;
+      --card-bg: #ffffff;
+      --text: #1a1a2e;
+      --text-muted: #6b7280;
+      --bg: #f8f7f4;
+      --border: #e5e7eb;
+      --tag-bg: #fef3f2;
+      --tag-text: #e94560;
+      --green: #10b981;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1rem 5%;
+      background: rgba(248,247,244,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.5rem; font-weight: 800;
+      color: var(--primary);
+      letter-spacing: -0.03em;
+    }
+    .logo span { color: var(--accent); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      font-size: 0.9rem; font-weight: 500;
+      color: var(--text-muted); text-decoration: none;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-cta {
+      display: flex; gap: 0.75rem; align-items: center;
+    }
+    .btn-outline {
+      padding: 0.5rem 1.25rem; border-radius: 50px;
+      border: 1.5px solid var(--primary); background: transparent;
+      font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 500;
+      color: var(--primary); cursor: pointer; text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-outline:hover { background: var(--primary); color: #fff; }
+    .btn-primary {
+      padding: 0.5rem 1.25rem; border-radius: 50px;
+      border: none; background: var(--accent);
+      font-family: 'DM Sans', sans-serif; font-size: 0.875rem; font-weight: 500;
+      color: #fff; cursor: pointer; text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-primary:hover { background: #c73652; transform: translateY(-1px); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center;
+      padding: 8rem 5% 5rem;
+      position: relative; overflow: hidden;
+    }
+    .hero-bg-shape {
+      position: absolute; top: -120px; right: -120px;
+      width: 600px; height: 600px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(233,69,96,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-bg-shape2 {
+      position: absolute; bottom: -80px; left: -80px;
+      width: 400px; height: 400px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(15,52,96,0.06) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-inner {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 4rem; align-items: center; width: 100%; max-width: 1200px; margin: 0 auto;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.35rem 0.9rem; border-radius: 50px;
+      background: var(--tag-bg); border: 1px solid rgba(233,69,96,0.2);
+      font-size: 0.8rem; font-weight: 500; color: var(--accent);
+      margin-bottom: 1.25rem;
+    }
+    .hero-badge .dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--accent); animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.3); }
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 800; line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--primary);
+      margin-bottom: 1.25rem;
+    }
+    .hero h1 em {
+      font-style: normal; color: var(--accent);
+      position: relative;
+    }
+    .hero h1 em::after {
+      content: '';
+      position: absolute; bottom: 2px; left: 0; right: 0;
+      height: 3px; background: var(--accent); border-radius: 2px;
+      opacity: 0.3;
+    }
+    .hero p {
+      font-size: 1.1rem; line-height: 1.7;
+      color: var(--text-muted); margin-bottom: 2rem; max-width: 480px;
+    }
+    .hero-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+    .btn-hero {
+      padding: 0.875rem 2rem; border-radius: 50px;
+      font-family: 'DM Sans', sans-serif; font-size: 1rem; font-weight: 500;
+      cursor: pointer; text-decoration: none; transition: all 0.25s;
+      border: none;
+    }
+    .btn-hero-primary {
+      background: var(--accent); color: #fff;
+    }
+    .btn-hero-primary:hover { background: #c73652; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(233,69,96,0.3); }
+    .btn-hero-secondary {
+      background: transparent; color: var(--primary);
+      border: 1.5px solid var(--border);
+    }
+    .btn-hero-secondary:hover { border-color: var(--primary); }
+    .hero-stats {
+      display: flex; gap: 2rem; margin-top: 2.5rem; flex-wrap: wrap;
+    }
+    .stat-item { display: flex; flex-direction: column; gap: 0.15rem; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem; font-weight: 800; color: var(--primary);
+    }
+    .stat-label { font-size: 0.8rem; color: var(--text-muted); }
+
+    /* ── HERO CARD VISUAL ── */
+    .hero-visual { position: relative; }
+    .match-card {
+      background: var(--card-bg); border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 1.5rem;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.08);
+      animation: floatCard 4s ease-in-out infinite;
+    }
+    @keyframes floatCard {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    .match-card-header {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 1.25rem;
+    }
+    .match-card-header h3 {
+      font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700;
+    }
+    .badge-live {
+      padding: 0.2rem 0.6rem; border-radius: 50px;
+      background: #dcfce7; color: #166534;
+      font-size: 0.7rem; font-weight: 600;
+    }
+    .match-pair {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 1rem; border-radius: 12px; background: var(--bg);
+      margin-bottom: 0.75rem;
+    }
+    .avatar {
+      width: 44px; height: 44px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-family: 'Syne', sans-serif; font-size: 0.9rem; font-weight: 700;
+      flex-shrink: 0;
+    }
+    .av-red { background: #fee2e2; color: var(--accent); }
+    .av-blue { background: #dbeafe; color: #1d4ed8; }
+    .av-green { background: #dcfce7; color: #166534; }
+    .av-purple { background: #ede9fe; color: #7c3aed; }
+    .match-info { flex: 1; }
+    .match-name { font-weight: 600; font-size: 0.9rem; }
+    .match-skill { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .match-score {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 1.1rem; color: var(--green);
+    }
+    .card-floating {
+      position: absolute;
+      background: var(--card-bg); border-radius: 14px;
+      border: 1px solid var(--border);
+      padding: 0.75rem 1rem;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+      font-size: 0.8rem;
+    }
+    .float-1 { top: -30px; right: -20px; min-width: 140px; animation: floatCard 3s ease-in-out infinite; }
+    .float-2 { bottom: -20px; left: -30px; min-width: 160px; animation: floatCard 5s ease-in-out infinite; }
+    .float-label { color: var(--text-muted); font-size: 0.72rem; margin-bottom: 3px; }
+    .float-val { font-family: 'Syne', sans-serif; font-weight: 700; color: var(--primary); font-size: 1rem; }
+    .skill-tag {
+      display: inline-block; padding: 0.2rem 0.6rem; border-radius: 50px;
+      background: var(--tag-bg); color: var(--accent);
+      font-size: 0.7rem; font-weight: 500; margin: 2px;
+    }
+
+    /* ── SECTION COMMON ── */
+    section { padding: 5rem 5%; }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+    .section-label {
+      display: inline-block;
+      font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em;
+      text-transform: uppercase; color: var(--accent);
+      margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(1.8rem, 3vw, 2.6rem);
+      font-weight: 800; line-height: 1.15;
+      letter-spacing: -0.03em; color: var(--primary);
+      margin-bottom: 1rem;
+    }
+    .section-sub {
+      font-size: 1rem; color: var(--text-muted); max-width: 560px;
+      line-height: 1.7;
+    }
+
+    /* ── HOW IT WORKS ── */
+    .how-section { background: var(--primary); color: #fff; }
+    .how-section .section-label { color: #f87171; }
+    .how-section .section-title { color: #fff; }
+    .how-section .section-sub { color: rgba(255,255,255,0.6); }
+    .steps-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 2rem; margin-top: 3rem;
+    }
+    .step-card {
+      padding: 2rem 1.5rem;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.04);
+      position: relative; transition: all 0.3s;
+    }
+    .step-card:hover { background: rgba(255,255,255,0.08); transform: translateY(-4px); }
+    .step-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 3rem; font-weight: 800;
+      color: rgba(233,69,96,0.2); line-height: 1;
+      margin-bottom: 1rem;
+    }
+    .step-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: rgba(233,69,96,0.15); display: flex; align-items: center;
+      justify-content: center; font-size: 1.3rem; margin-bottom: 1rem;
+    }
+    .step-title {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 1.05rem; margin-bottom: 0.5rem; color: #fff;
+    }
+    .step-desc { font-size: 0.88rem; color: rgba(255,255,255,0.55); line-height: 1.6; }
+    .step-arrow {
+      position: absolute; top: 50%; right: -1.5rem;
+      transform: translateY(-50%);
+      color: rgba(255,255,255,0.2); font-size: 1.5rem;
+    }
+
+    /* ── FEATURES ── */
+    .features-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .feature-card {
+      padding: 1.75rem; border-radius: 16px;
+      border: 1px solid var(--border); background: var(--card-bg);
+      transition: all 0.3s;
+    }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 16px 48px rgba(0,0,0,0.06); border-color: rgba(233,69,96,0.2); }
+    .feature-icon {
+      width: 48px; height: 48px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.4rem; margin-bottom: 1.25rem;
+    }
+    .fi-red { background: #fee2e2; }
+    .fi-blue { background: #dbeafe; }
+    .fi-green { background: #dcfce7; }
+    .fi-purple { background: #ede9fe; }
+    .fi-yellow { background: #fef9c3; }
+    .fi-teal { background: #ccfbf1; }
+    .feature-title {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 1rem; margin-bottom: 0.5rem;
+    }
+    .feature-desc { font-size: 0.875rem; color: var(--text-muted); line-height: 1.65; }
+
+    /* ── SKILLS MARQUEE ── */
+    .marquee-section { padding: 3rem 0; overflow: hidden; background: var(--card-bg); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+    .marquee-track {
+      display: flex; gap: 1rem; width: max-content;
+      animation: marquee 25s linear infinite;
+    }
+    .marquee-section:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+    .skill-pill {
+      padding: 0.5rem 1.25rem; border-radius: 50px;
+      border: 1px solid var(--border); background: var(--bg);
+      font-size: 0.875rem; font-weight: 500; white-space: nowrap;
+      display: flex; align-items: center; gap: 0.4rem;
+    }
+    .skill-pill .dot { width: 6px; height: 6px; border-radius: 50%; }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem; margin-top: 3rem;
+    }
+    .testimonial-card {
+      padding: 1.75rem; border-radius: 16px;
+      border: 1px solid var(--border); background: var(--card-bg);
+    }
+    .stars { color: #f59e0b; font-size: 0.85rem; margin-bottom: 1rem; letter-spacing: 2px; }
+    .testimonial-text { font-size: 0.9rem; line-height: 1.7; color: var(--text-muted); margin-bottom: 1.25rem; }
+    .testimonial-author { display: flex; align-items: center; gap: 0.75rem; }
+    .testimonial-name { font-weight: 600; font-size: 0.875rem; }
+    .testimonial-role { font-size: 0.78rem; color: var(--text-muted); }
+
+    /* ── PRICING ── */
+    .pricing-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem; margin-top: 3rem; max-width: 780px; margin-left: auto; margin-right: auto;
+    }
+    .pricing-card {
+      padding: 2rem; border-radius: 20px;
+      border: 1px solid var(--border); background: var(--card-bg);
+      position: relative;
+    }
+    .pricing-card.featured {
+      border-color: var(--accent); background: var(--primary);
+      color: #fff;
+    }
+    .pricing-badge {
+      position: absolute; top: -14px; left: 50%; transform: translateX(-50%);
+      padding: 0.25rem 1rem; border-radius: 50px;
+      background: var(--accent); color: #fff;
+      font-size: 0.75rem; font-weight: 600;
+    }
+    .plan-name {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 1rem; margin-bottom: 0.5rem;
+    }
+    .plan-price {
+      font-family: 'Syne', sans-serif; font-weight: 800;
+      font-size: 2.5rem; letter-spacing: -0.04em;
+      margin: 1rem 0;
+    }
+    .plan-price span { font-size: 1rem; font-weight: 400; opacity: 0.6; }
+    .plan-features { list-style: none; margin: 1.5rem 0; }
+    .plan-features li {
+      display: flex; align-items: center; gap: 0.6rem;
+      font-size: 0.875rem; padding: 0.45rem 0;
+      border-bottom: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .pricing-card.featured .plan-features li {
+      border-color: rgba(255,255,255,0.1); color: rgba(255,255,255,0.75);
+    }
+    .check { color: var(--green); font-weight: 700; }
+    .pricing-card.featured .check { color: #6ee7b7; }
+    .btn-plan {
+      width: 100%; padding: 0.875rem; border-radius: 50px;
+      font-family: 'DM Sans', sans-serif; font-weight: 600;
+      font-size: 0.9rem; cursor: pointer; transition: all 0.2s;
+      border: 1.5px solid var(--border); background: transparent;
+      color: var(--primary);
+    }
+    .btn-plan:hover { border-color: var(--primary); }
+    .btn-plan-accent {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+    .btn-plan-accent:hover { background: #c73652; }
+
+    /* ── CTA BANNER ── */
+    .cta-section {
+      padding: 5rem 5%;
+      background: linear-gradient(135deg, var(--accent) 0%, #c73652 100%);
+      text-align: center;
+    }
+    .cta-section h2 {
+      font-family: 'Syne', sans-serif; font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 800; color: #fff; letter-spacing: -0.03em;
+      margin-bottom: 1rem;
+    }
+    .cta-section p { color: rgba(255,255,255,0.8); font-size: 1rem; margin-bottom: 2rem; }
+    .btn-cta-white {
+      padding: 0.875rem 2.5rem; border-radius: 50px;
+      background: #fff; color: var(--accent);
+      border: none; font-family: 'DM Sans', sans-serif;
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+      transition: all 0.2s; text-decoration: none; display: inline-block;
+    }
+    .btn-cta-white:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,0,0,0.15); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--primary); color: rgba(255,255,255,0.6);
+      padding: 3rem 5% 2rem;
+    }
+    .footer-inner {
+      max-width: 1200px; margin: 0 auto;
+      display: grid; grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 3rem; margin-bottom: 2rem;
+    }
+    .footer-logo {
+      font-family: 'Syne', sans-serif; font-size: 1.4rem; font-weight: 800;
+      color: #fff; margin-bottom: 0.75rem;
+    }
+    .footer-logo span { color: var(--accent); }
+    .footer-desc { font-size: 0.85rem; line-height: 1.6; margin-bottom: 1rem; }
+    .footer-col h4 {
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 0.9rem; color: #fff; margin-bottom: 1rem;
+    }
+    .footer-col ul { list-style: none; }
+    .footer-col ul li { margin-bottom: 0.5rem; }
+    .footer-col ul li a {
+      font-size: 0.85rem; color: rgba(255,255,255,0.5);
+      text-decoration: none; transition: color 0.2s;
+    }
+    .footer-col ul li a:hover { color: var(--accent); }
+    .footer-bottom {
+      border-top: 1px solid rgba(255,255,255,0.08);
+      padding-top: 1.5rem;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.8rem; flex-wrap: wrap; gap: 0.5rem;
+    }
+
+    /* ── SCROLL ANIMATIONS ── */
+    .reveal { opacity: 0; transform: translateY(24px); transition: all 0.6s ease; }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-visual { display: none; }
+      .nav-links { display: none; }
+      .footer-inner { grid-template-columns: 1fr 1fr; gap: 2rem; }
+      .step-arrow { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Skill<span>Swap</span></div>
+  <ul class="nav-links">
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#testimonials">Reviews</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="login.html" class="btn-outline">Login</a>
+    <a href="register.html" class="btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg-shape"></div>
+  <div class="hero-bg-shape2"></div>
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        AI-Powered Skill Matching
+      </div>
+      <h1>Exchange Skills,<br/><em>Grow Together</em></h1>
+      <p>Connect with learners worldwide. Teach what you know, learn what you need — no money, just skills. Our AI matches you with the perfect partner.</p>
+      <div class="hero-actions">
+        <a href="register.html" class="btn-hero btn-hero-primary">Start Exchanging Free →</a>
+        <a href="#how" class="btn-hero btn-hero-secondary">See How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item">
+          <span class="stat-num">12K+</span>
+          <span class="stat-label">Active Users</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">340+</span>
+          <span class="stat-label">Skills Available</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-num">96%</span>
+          <span class="stat-label">Match Accuracy</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="card-floating float-1">
+        <div class="float-label">🎯 Compatibility Score</div>
+        <div class="float-val">94%</div>
+      </div>
+      <div class="match-card">
+        <div class="match-card-header">
+          <h3>Top Matches For You</h3>
+          <span class="badge-live">● Live</span>
+        </div>
+        <div class="match-pair">
+          <div class="avatar av-blue">PK</div>
+          <div class="match-info">
+            <div class="match-name">Priya K.</div>
+            <div class="match-skill">
+              <span class="skill-tag">Python</span>
+              <span class="skill-tag">ML</span>
+            </div>
+          </div>
+          <div class="match-score">92%</div>
+        </div>
+        <div class="match-pair">
+          <div class="avatar av-green">RS</div>
+          <div class="match-info">
+            <div class="match-name">Rahul S.</div>
+            <div class="match-skill">
+              <span class="skill-tag">UI/UX</span>
+              <span class="skill-tag">Figma</span>
+            </div>
+          </div>
+          <div class="match-score">87%</div>
+        </div>
+        <div class="match-pair">
+          <div class="avatar av-purple">AM</div>
+          <div class="match-info">
+            <div class="match-name">Anjali M.</div>
+            <div class="match-skill">
+              <span class="skill-tag">Photography</span>
+            </div>
+          </div>
+          <div class="match-score">83%</div>
+        </div>
+      </div>
+      <div class="card-floating float-2">
+        <div class="float-label">✅ Session Completed</div>
+        <div class="float-val">React.js ↔ Guitar</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marquee">
+    <!-- skills repeated twice for infinite scroll -->
+    <div class="skill-pill"><span class="dot" style="background:#e94560"></span> Python</div>
+    <div class="skill-pill"><span class="dot" style="background:#3b82f6"></span> UI/UX Design</div>
+    <div class="skill-pill"><span class="dot" style="background:#10b981"></span> Guitar</div>
+    <div class="skill-pill"><span class="dot" style="background:#f59e0b"></span> Photography</div>
+    <div class="skill-pill"><span class="dot" style="background:#8b5cf6"></span> Web Development</div>
+    <div class="skill-pill"><span class="dot" style="background:#e94560"></span> Cooking</div>
+    <div class="skill-pill"><span class="dot" style="background:#3b82f6"></span> Machine Learning</div>
+    <div class="skill-pill"><span class="dot" style="background:#10b981"></span> Yoga</div>
+    <div class="skill-pill"><span class="dot" style="background:#f59e0b"></span> Java</div>
+    <div class="skill-pill"><span class="dot" style="background:#8b5cf6"></span> Video Editing</div>
+    <div class="skill-pill"><span class="dot" style="background:#e94560"></span> Public Speaking</div>
+    <div class="skill-pill"><span class="dot" style="background:#3b82f6"></span> Excel / Data</div>
+    <div class="skill-pill"><span class="dot" style="background:#10b981"></span> Drawing</div>
+    <div class="skill-pill"><span class="dot" style="background:#f59e0b"></span> French Language</div>
+    <div class="skill-pill"><span class="dot" style="background:#8b5cf6"></span> Spring Boot</div>
+    <!-- duplicate -->
+    <div class="skill-pill"><span class="dot" style="background:#e94560"></span> Python</div>
+    <div class="skill-pill"><span class="dot" style="background:#3b82f6"></span> UI/UX Design</div>
+    <div class="skill-pill"><span class="dot" style="background:#10b981"></span> Guitar</div>
+    <div class="skill-pill"><span class="dot" style="background:#f59e0b"></span> Photography</div>
+    <div class="skill-pill"><span class="dot" style="background:#8b5cf6"></span> Web Development</div>
+    <div class="skill-pill"><span class="dot" style="background:#e94560"></span> Cooking</div>
+    <div class="skill-pill"><span class="dot" style="background:#3b82f6"></span> Machine Learning</div>
+    <div class="skill-pill"><span class="dot" style="background:#10b981"></span> Yoga</div>
+    <div class="skill-pill"><span class="dot" style="background:#f59e0b"></span> Java</div>
+    <div class="skill-pill"><span class="dot" style="background:#8b5cf6"></span> Video Editing</div>
+    <div class="skill-pill"><span class="dot" style="background:#e94560"></span> Public Speaking</div>
+    <div class="skill-pill"><span class="dot" style="background:#3b82f6"></span> Excel / Data</div>
+    <div class="skill-pill"><span class="dot" style="background:#10b981"></span> Drawing</div>
+    <div class="skill-pill"><span class="dot" style="background:#f59e0b"></span> French Language</div>
+    <div class="skill-pill"><span class="dot" style="background:#8b5cf6"></span> Spring Boot</div>
+  </div>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="section-inner">
+    <span class="section-label">How It Works</span>
+    <h2 class="section-title">4 Simple Steps to Start</h2>
+    <p class="section-sub">Get matched, connect, and start learning in minutes. No payment required.</p>
+    <div class="steps-grid">
+      <div class="step-card reveal">
+        <div class="step-num">01</div>
+        <div class="step-icon">👤</div>
+        <div class="step-title">Create Your Profile</div>
+        <div class="step-desc">Register and add the skills you can teach and the skills you want to learn.</div>
+        <span class="step-arrow">→</span>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">02</div>
+        <div class="step-icon">🤖</div>
+        <div class="step-title">AI Finds Your Match</div>
+        <div class="step-desc">Our smart algorithm uses cosine similarity to find your best learning partners.</div>
+        <span class="step-arrow">→</span>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">03</div>
+        <div class="step-icon">🤝</div>
+        <div class="step-title">Connect &amp; Schedule</div>
+        <div class="step-desc">Send a match request, chat, and schedule a session at a time that works for both.</div>
+        <span class="step-arrow">→</span>
+      </div>
+      <div class="step-card reveal">
+        <div class="step-num">04</div>
+        <div class="step-icon">🌱</div>
+        <div class="step-title">Learn &amp; Grow</div>
+        <div class="step-desc">Exchange skills via chat or video call. Rate your session and keep growing.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-inner">
+    <span class="section-label">Platform Features</span>
+    <h2 class="section-title">Everything You Need to Learn &amp; Teach</h2>
+    <p class="section-sub">Powerful tools designed to make skill exchange seamless, smart, and rewarding.</p>
+    <div class="features-grid">
+      <div class="feature-card reveal">
+        <div class="feature-icon fi-red">🤖</div>
+        <div class="feature-title">AI-Powered Matching</div>
+        <div class="feature-desc">Cosine similarity algorithm finds users whose skills perfectly complement yours — smarter than basic keyword search.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon fi-blue">📊</div>
+        <div class="feature-title">Compatibility Score</div>
+        <div class="feature-desc">Get a 0–100% compatibility score for every match, factoring skill overlap, availability, and ratings.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon fi-green">📅</div>
+        <div class="feature-title">Availability Scheduling</div>
+        <div class="feature-desc">Set your free time slots — morning, evening, weekends. We only suggest matches when both users are available.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon fi-purple">💬</div>
+        <div class="feature-title">Real-Time Chat</div>
+        <div class="feature-desc">Message your matched partner instantly. Plan sessions, share resources, and build a learning relationship.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon fi-yellow">🎥</div>
+        <div class="feature-title">Video Call Integration</div>
+        <div class="feature-desc">Share Google Meet or Zoom links directly. Click "Start Session" for instant real-time learning.</div>
+      </div>
+      <div class="feature-card reveal">
+        <div class="feature-icon fi-teal">⭐</div>
+        <div class="feature-title">Ratings &amp; Feedback</div>
+        <div class="feature-desc">Rate sessions 1–5 stars and leave feedback. Build credibility and help others find great partners.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" style="background: var(--card-bg);">
+  <div class="section-inner">
+    <span class="section-label">Testimonials</span>
+    <h2 class="section-title">What Our Users Say</h2>
+    <p class="section-sub">Real stories from people who grew their skills through SkillSwap.</p>
+    <div class="testimonials-grid">
+      <div class="testimonial-card reveal">
+        <div class="stars">★★★★★</div>
+        <div class="testimonial-text">"I taught Python to a designer and in return learned Figma. It was the most productive skill exchange I've ever had. The AI matching was spot on!"</div>
+        <div class="testimonial-author">
+          <div class="avatar av-blue" style="width:38px;height:38px;font-size:0.8rem;">AK</div>
+          <div>
+            <div class="testimonial-name">Arjun Kumar</div>
+            <div class="testimonial-role">Software Developer, Pune</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal">
+        <div class="stars">★★★★★</div>
+        <div class="testimonial-text">"As a music teacher, I wanted to learn web development. SkillSwap matched me with a developer who wanted piano lessons. Win-win!"</div>
+        <div class="testimonial-author">
+          <div class="avatar av-red" style="width:38px;height:38px;font-size:0.8rem;">SM</div>
+          <div>
+            <div class="testimonial-name">Sneha Mehta</div>
+            <div class="testimonial-role">Music Teacher, Mumbai</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card reveal">
+        <div class="stars">★★★★☆</div>
+        <div class="testimonial-text">"The compatibility score really works! My match was 91% and we ended up doing 10+ sessions together. Highly recommend for students."</div>
+        <div class="testimonial-author">
+          <div class="avatar av-green" style="width:38px;height:38px;font-size:0.8rem;">RP</div>
+          <div>
+            <div class="testimonial-name">Riya Patel</div>
+            <div class="testimonial-role">MCA Student, Indore</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="section-inner" style="text-align:center;">
+    <span class="section-label">Pricing</span>
+    <h2 class="section-title">Simple, Honest Pricing</h2>
+    <p class="section-sub" style="margin: 0 auto 0;">Start for free. Upgrade when you're ready to unlock more.</p>
+    <div class="pricing-grid">
+      <div class="pricing-card reveal">
+        <div class="plan-name">Free</div>
+        <div class="plan-price">₹0 <span>/ forever</span></div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Register &amp; Login</li>
+          <li><span class="check">✓</span> Add up to 5 skills</li>
+          <li><span class="check">✓</span> 5 match requests/month</li>
+          <li><span class="check">✓</span> Basic AI matching</li>
+          <li><span class="check">✓</span> Chat with matches</li>
+          <li><span class="check">✓</span> Availability scheduling</li>
+          <li><span class="check">✓</span> Rate &amp; give feedback</li>
+        </ul>
+        <button class="btn-plan">Get Started Free</button>
+      </div>
+      <div class="pricing-card featured reveal">
+        <div class="pricing-badge">Most Popular</div>
+        <div class="plan-name" style="color:#fff;">Premium</div>
+        <div class="plan-price" style="color:#fff;">₹299 <span>/ month</span></div>
+        <ul class="plan-features">
+          <li><span class="check">✓</span> Everything in Free</li>
+          <li><span class="check">✓</span> Unlimited match requests</li>
+          <li><span class="check">✓</span> Priority profile visibility</li>
+          <li><span class="check">✓</span> Advanced AI matching</li>
+          <li><span class="check">✓</span> Detailed compatibility insights</li>
+          <li><span class="check">✓</span> Access to top-rated users</li>
+          <li><span class="check">✓</span> Verified ✔ Badge</li>
+        </ul>
+        <button class="btn-plan btn-plan-accent">Upgrade to Premium</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA BANNER -->
+<section class="cta-section">
+  <div class="section-inner" style="text-align:center;">
+    <h2>Ready to Start Exchanging Skills?</h2>
+    <p>Join 12,000+ learners already growing together — completely free.</p>
+    <a href="register.html" class="btn-cta-white">Create Your Free Account →</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div>
+      <div class="footer-logo">Skill<span>Swap</span></div>
+      <p class="footer-desc">A peer-to-peer skill exchange platform. Teach what you know, learn what you need — powered by AI matching.</p>
+      <div style="font-size:0.78rem;">
+        MCA Project — State University<br/>ABC Engineering College (2024–2026)
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Platform</h4>
+      <ul>
+        <li><a href="#">How It Works</a></li>
+        <li><a href="#">Find Matches</a></li>
+        <li><a href="#">All Skills</a></li>
+        <li><a href="#">Pricing</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Account</h4>
+      <ul>
+        <li><a href="register.html">Register</a></li>
+        <li><a href="login.html">Login</a></li>
+        <li><a href="#">My Profile</a></li>
+        <li><a href="#">Dashboard</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">FAQs</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Terms of Use</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div>© 2025 SkillSwap. All rights reserved.</div>
+    <div>Made with ❤️ by Demo User · ABC Engineering College</div>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  reveals.forEach(el => observer.observe(el));
+
+  // Nav scroll effect
+  window.addEventListener('scroll', () => {
+    document.querySelector('nav').style.boxShadow =
+      window.scrollY > 50 ? '0 4px 20px rgba(0,0,0,0.06)' : 'none';
+  });
+</script>
+</body>
+</html>
